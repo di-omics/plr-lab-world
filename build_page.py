@@ -194,11 +194,10 @@ section{padding-top:64px}.station{margin-top:64px}}
 """
 
 
-def page(stations: list[dict], walk_out: str, walk_passed: int, harness_passed: int) -> str:
+def page(stations: list[dict], walk_out: str, walk_passed: int) -> str:
     total = len(stations)
     count = {k: sum(1 for s in stations if s["status"] == k) for k in STATUS}
     decoded = count["in_plr"] + count["in_plr_legacy"]
-    tests = sum(s["_passed"] for s in stations) + harness_passed
     rows = "".join(
         f'<tr><td><a href="#{s["key"]}">{esc(s["name"])}</a></td>'
         f'<td>{esc(STATUS[s["status"]])}</td><td>{linked(s["reaches"])}</td>'
@@ -218,6 +217,7 @@ Built against the public PyLabRobot source at commit
 <p class="small">TODO_1, TODO_2 and so on are placeholders used on purpose: each marks a payload not yet
 decoded or a fact about the real instrument not yet known.</p>
 <p class="small"><a href="replay.html">Watch each station run in simulation</a></p>
+<p class="small"><a href="loop.html">Watch a scripted agent run a simulated lab in a loop</a></p>
 <p class="small"><button class="plain" id="openall" type="button">Open every detail</button></p>
 </header>
 
@@ -260,7 +260,7 @@ stations with a lost reply and with an instrument error.</p>
 <section class="station" id="run">
 <p class="eyebrow">Run it yourself</p>
 <h2>3 commands</h2>
-<div class="scroll"><pre><code>uv run pytest                          # all {tests} tests
+<div class="scroll"><pre><code>uv run pytest                          # every test
 uv run python -m stations.star.drive   # 1 station, with its wire traffic
 uv run python -m harness.walk          # 1 plate through all {total}</code></pre></div>
 <p class="small" style="margin-top:14px">To watch the runs step by step, open
@@ -311,7 +311,8 @@ def main() -> None:
     code, walk_out, err = sh([sys.executable, "-m", "harness.walk"])
     if code != 0:
         raise SystemExit(f"harness walk exited {code}\n{err}")
-    body = page(stations, walk_out, passed("harness/test_walk.py"), passed("harness"))
+    passed("harness")  # every harness test has to pass, not only the walk
+    body = page(stations, walk_out, passed("harness/test_walk.py"))
     try:
         body.encode("ascii")
     except UnicodeEncodeError as e:

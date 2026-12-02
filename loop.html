@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In vitro lab in the loop</title>
+<meta name="description" content="A scripted agent runs a simulated cell lab over MCP, and each liquid handler has to pass a Rhodamine B dye check before and after it touches cells.">
+<style>
+/* Replay page. Pure white, type first. Drawings are small squares, lines and bars in greys. */
+:root{--paper:#ffffff;--ink:#111111;--soft:#62666b;--hair:#e3e3e1;--wash:#f6f6f4;
+--mid:#9a9da1;--light:#cfd0ce;--alert:#a33a32;
+--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html{background:#ffffff}
+body{background:#ffffff;color:#111111;font-family:var(--sans);font-weight:300;
+font-size:17px;line-height:1.55;margin:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-block:72px 120px;
+padding-left:max(16px,env(safe-area-inset-left,0px));
+padding-right:max(16px,env(safe-area-inset-right,0px));background:#ffffff}
+a{color:var(--ink);text-decoration-color:var(--hair);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1{font-weight:200;font-size:clamp(36px,7vw,64px);line-height:1.04;letter-spacing:-0.02em;
+margin:0 0 20px;text-wrap:balance;color:var(--ink)}
+h2,.label{font-weight:400;font-size:12px;letter-spacing:0.09em;text-transform:uppercase;
+color:var(--soft);margin:0 0 10px}
+p{margin:0 0 14px;max-width:66ch}
+.eyebrow{font-size:13px;letter-spacing:0.09em;text-transform:uppercase;color:var(--soft);
+margin:0 0 12px}
+.eyebrow span,.sep{color:var(--hair);padding:0 6px}
+.small{font-size:14px;color:var(--soft);max-width:none}
+.fixture{font-size:14px;color:var(--ink);border-left:2px solid var(--ink);padding-left:10px}
+
+/* Pickers and controls: real buttons, written as text. */
+.row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.pick{margin-top:44px}
+.pick + .pick{margin-top:22px}
+button.t{font:inherit;font-size:15px;font-weight:300;color:var(--ink);background:#ffffff;
+border:0;border-bottom:1px solid transparent;border-radius:0;padding:2px 0;cursor:pointer}
+button.t:hover{border-bottom-color:var(--hair)}
+button.t[aria-pressed="true"]{border-bottom-color:var(--ink);font-weight:400}
+button.t .n{color:var(--soft);font-variant-numeric:tabular-nums;padding-right:5px}
+.about{margin:14px 0 0;font-size:15px}
+.about b{font-weight:400}
+.controls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:30px}
+button.c{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:#ffffff;
+border:1px solid var(--ink);border-radius:0;padding:6px 14px;cursor:pointer;min-width:64px}
+button.c:hover{background:var(--wash)}
+button.c[aria-pressed="true"]{background:var(--ink);color:#ffffff}
+.controls .gap{width:14px}
+.pos{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;margin-left:6px}
+
+/* Stage: 2 columns on desktop, stacked on a phone. */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:30px;
+border-top:1px solid var(--hair);padding-top:24px}
+.stage > div{min-width:0}
+.wire{background:var(--wash);max-height:460px;overflow:auto;padding:14px 16px}
+.wire ol{list-style:none;margin:0;padding:0;width:max-content;min-width:100%}
+.wire li{display:grid;grid-template-columns:4.6em max-content;gap:10px;color:var(--mid);
+padding:1px 0}
+.wire li .tag{font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--mid);
+padding-top:2px}
+.wire li code{font-family:var(--mono);font-size:12.5px;line-height:1.55;font-weight:400;
+white-space:pre;display:block}
+.wire li.now{color:var(--ink)}
+.wire li.now .tag{color:var(--soft)}
+.wire li.now code{font-weight:600}
+.wire .head{font-size:12px;color:var(--soft);margin:0 0 8px}
+.inst{font-size:15px;line-height:1.45}
+.inst .title{font-size:20px;font-weight:300;margin:0 0 14px}
+.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:3px 16px;margin:14px 0 0}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.chg{outline:2px solid var(--ink);outline-offset:2px}
+.kv dd.chg{justify-self:start}
+svg{display:block;max-width:100%;height:auto}
+.box3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box3 > div{border:1px solid var(--light);height:76px;position:relative;padding:6px 8px;
+font-size:12px;color:var(--soft)}
+.box3 > div.here{border-color:var(--ink)}
+.box3 > div.chg{outline:2px solid var(--ink);outline-offset:-1px}
+.box3 .plate{position:absolute;left:12%;right:12%;bottom:12px;height:12px;background:var(--ink)}
+.bar{height:10px;background:var(--wash);border:1px solid var(--light);max-width:260px}
+.bar > i{display:block;height:100%;background:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{font-weight:400;font-size:11px;letter-spacing:0.09em;text-transform:uppercase;
+color:var(--soft);text-align:left;padding:0 12px 6px 0}
+table.t td{padding:4px 12px 4px 0;border-top:1px solid var(--hair);
+font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td.mono{font-family:var(--mono);font-size:12.5px}
+table.t tr.chg td{font-weight:500}
+table.t tr.chg{outline:2px solid var(--ink);outline-offset:-2px}
+.tablebox{overflow-x:auto}
+.none{color:var(--soft)}
+
+/* Outcome line. The muted red is for a hold or an error, nothing else. */
+.outcome{margin-top:28px;border-top:1px solid var(--hair);padding-top:16px;min-height:2em}
+.outcome .word{font-size:24px;font-weight:300;color:var(--ink);margin-right:14px}
+.outcome .word.bad{color:var(--alert)}
+.outcome .ev{font-size:15px;color:var(--ink)}
+
+/* All 9 list. */
+ol.all{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--hair)}
+ol.all li{display:grid;grid-template-columns:2em minmax(0,1fr) 8em;gap:10px;padding:7px 0;
+border-bottom:1px solid var(--hair);font-size:15px}
+ol.all li .n{color:var(--soft);font-variant-numeric:tabular-nums}
+ol.all li .st{color:var(--soft);text-align:right}
+ol.all li.on{font-weight:400}
+ol.all li.on .st{color:var(--ink)}
+ol.all li .st.bad{color:var(--alert)}
+
+@media (max-width:760px){body{font-size:16px}
+.stage{grid-template-columns:minmax(0,1fr);gap:30px}
+.wire{max-height:320px}
+.kv{grid-template-columns:minmax(0,8em) minmax(0,1fr)}
+ol.all li{grid-template-columns:1.6em minmax(0,1fr) 6.5em}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;
+scroll-behavior:auto !important}}
+
+/* Loop page. Builds on replay.css: pure white, type first. Color only carries data. */
+:root{color-scheme:light;--without:#eb6834;--with:#2a78d6;--low:#184f95;--high:#b3312f;
+--none:#f0efec;--effect:#0d366b}
+section{padding-top:72px}
+.lede{font-size:21px;line-height:1.4;max-width:34em}
+h3{font-weight:200;font-size:clamp(26px,4.4vw,38px);line-height:1.1;letter-spacing:-0.015em;
+margin:0 0 14px;text-wrap:balance}
+h4{font-weight:400;font-size:12px;letter-spacing:0.09em;text-transform:uppercase;
+color:var(--soft);margin:0 0 8px}
+.soft{color:var(--soft)}
+.counts{display:flex;flex-wrap:wrap;gap:14px 40px;list-style:none;margin:30px 0 0;padding:0}
+.counts b{display:block;font-weight:200;font-size:34px;line-height:1.1;letter-spacing:-0.02em}
+.counts span{font-size:14px;color:var(--soft)}
+figure{margin:26px 0 0;max-width:760px}
+figcaption{font-size:15px;margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:0 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;
+margin-right:7px}
+.chart svg{width:100%;overflow:visible}
+.chart text,.map text{font-family:var(--sans);fill:var(--soft);font-size:12px}
+.chart text.name{fill:var(--ink);font-size:13px}
+.chart .hit{fill:transparent;outline:none}
+.chart .hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--soft)}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.requests{list-style:none;margin:24px 0 0;padding:0;columns:2;column-gap:40px}
+.requests li{break-inside:avoid;margin:0 0 5px}
+.requests button{text-align:left;line-height:1.35}
+.answer{font-size:21px;font-weight:300;line-height:1.35;margin:26px 0 0;max-width:40em}
+.wire{max-height:520px}
+.wire ol{width:auto}
+.wire li,.wire li:last-child{display:block;color:var(--ink);padding:0 0 9px}
+.wire li b{font-weight:500;font-size:13.5px}
+.wire li span{font-size:13px;color:var(--soft)}
+.wire li code{font-size:11px;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;
+font-family:var(--mono)}
+.map svg{width:100%}
+.map rect.well{stroke:none}
+.map rect.hand{fill:#ffffff;stroke:var(--light)}
+.map rect.on{stroke:var(--ink);stroke-width:1.5}
+.scale{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--soft);margin:8px 0 18px;
+flex-wrap:wrap}
+.scale i{display:inline-block;width:140px;height:9px}
+.scale u{display:inline-block;width:9px;height:9px;border:1px solid var(--light);
+text-decoration:none;margin:0 5px 0 12px}
+.scale span{white-space:nowrap}
+table.t.plain th{text-transform:none;letter-spacing:0;font-size:12px}
+#truth{margin-top:34px}
+table.t.wide td{white-space:normal}
+table.t td.num{white-space:nowrap}
+table.t td.low,table.t td.out{font-weight:600}
+.tablebox + p{margin-top:22px}
+.wiring{background:var(--wash);padding:18px 20px;margin:14px 0 20px;font-family:var(--mono);
+font-size:12.5px;line-height:1.6;font-weight:400;overflow-x:auto}
+.tip{position:fixed;z-index:5;pointer-events:none;background:#ffffff;border:1px solid var(--ink);
+padding:7px 10px;font-size:13px;line-height:1.4;max-width:240px}
+.tip b{font-weight:500}
+.tip i{display:inline-block;width:12px;border-top:2px solid;vertical-align:middle;margin-right:6px}
+@media (max-width:760px){.requests{columns:1}.stage{grid-template-columns:minmax(0,1fr)}}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow">Lab World <span>/</span> in vitro lab in the loop <span>/</span> Di Hu</p>
+<h1>In vitro lab in the loop</h1>
+<p class="lede">An agent runs a small simulated cell lab over MCP, the protocol AI agents use to
+call tools. A liquid handler touches no cells until it has passed a Rhodamine B dye check, and
+the results count only if it passes again afterwards.</p>
+<p><b>Everything is simulated.</b> No instrument, dye or cell was used. The compounds, their
+strengths, the cell assay, and every fault, limit and noise level are made up. The drivers are
+published PyLabRobot code, except for 2 unverified classes written in this repository: the plate
+reader's, whose commands are placeholders, and the track's. They all talk to simulated
+instruments.</p>
+<p><b>The agent here is a fixed script.</b> No language model made these results, but you can put
+one in its place.</p>
+
+<section>
+<h2>The lab</h2>
+<h3>Find the strongest compound</h3>
+<p>The made-up library has 768 compounds: 8 cores, each with 96 side groups. A core is the part
+that a family of compounds shares. 1 round makes 10 side groups on all 8 cores. The EL406
+dispenses cells into a 384-well plate. After 16 hours in the LiCONiC incubator, the STARlet
+(STAR in the tables) adds the
+80 compounds at 1 dose, 100 nM, with 4 wells each. 1 hour later, the reader measures how strongly
+the cells answer.</p>
+<p>Each plate also has 2 controls: the vehicle, which is the liquid without a compound, and a
+reference compound that gives the full effect. A small statistical model, not a language model,
+works out how much each core and side group adds to a compound's strength. Then it picks the next
+10 side groups. After 3 rounds that count, the agent nominates 1 compound.</p>
+<p>Strength is given as pEC50. 1 unit more is 10 times stronger, and 0.18 more is about 1.5
+times.</p>
+</section>
+
+<section>
+<h2>Why check</h2>
+<h3>Without the dye check, the loop learns the pipette</h3>
+<p>Each core sits in 1 row of the source plate, so 1 pipetting channel serves every compound on
+it. When that channel gives 40% too little, the 4 replicates agree, because they share the
+channel. The controls look fine too: the reference is strong enough to give its full effect
+anyway, and the vehicle has no effect at any volume. The model decides that the core is weak,
+and each round makes it more certain. Its noise is fixed, so its certainty depends on how many
+results it has, not on what they say.</p>
+<figure>
+<figcaption>How wrong the model is about that core, in pEC50 <span class="soft">(0 is
+the truth; bands are 3 of the model's own standard deviations, sd; average of 100 simulated
+runs)</span></figcaption>
+<div class="legend" id="legend"></div>
+<div class="chart" id="chart"></div>
+<details><summary>The same numbers as a table</summary><div class="tablebox" id="charttable"></div></details>
+</figure>
+</section>
+
+<section>
+<h2>The dye check</h2>
+<h3>The plate, then the reader, then the handler</h3>
+<p>A well that gets less dye absorbs less light. Each check takes 1 plate with 384 wells. A
+person pipettes 48 of them, in columns 1, 12 and 24, and the handler fills the rest at 3 volumes.
+The EL406 also adds the same amount of diluent to every well, on both handlers' plates. So it has
+to pass first: if a tube is nearly blocked, its rows read low, and a good STARlet channel would
+get the blame. The reader reads the plate, then reads it again after half a turn. The check asks 3
+questions and stops at the first that fails:</p>
+<ol>
+<li><b>Can this plate be read at all?</b> The 2 reads have to agree, and so do the hand-pipetted
+blanks (wells without dye), standards (known amounts of dye) and dye stocks.</li>
+<li><b>Is it the reader?</b> A handler's error turns with the plate, and a reader's stays where it
+is. Some reader errors look the same after half a turn. So the check also looks for 2 patterns
+that the dye from 1 bad channel or tube cannot make: 1 across the hand-pipetted wells, where the
+handler put no dye, and a column where at least 6 of the 8 are off together. Then the plate is
+made again.</li>
+<li><b>Is it the handler?</b> The check looks at every channel or tube, at every volume.</li>
+</ol>
+<p>A check ends in 1 of 4 verdicts. <b>Pass:</b> the handler may be used. <b>Needs correction:</b>
+the error is steady, so the harness can ask for a different volume. <b>Needs a person:</b>
+something has to be serviced. <b>Repeat the plate:</b> the plate cannot be trusted. After a
+correction or a service, the handler has to pass a new check.</p>
+</section>
+
+<section>
+<h2>1 recorded run</h2>
+<h3>2 faults to find</h3>
+<p>This run went through every layer: scripted agent, MCP, harness, MCP, 6 instrument servers,
+drivers, simulated instruments. The harness is the program between the agent and the
+instruments, and it holds the rules. The agent was not told what was wrong. Pick a request, or use
+the arrow keys.</p>
+<ul class="counts" id="counts"></ul>
+<ol class="requests" id="requests"></ol>
+<div class="controls">
+<button class="c" id="back" type="button">Back</button>
+<button class="c" id="next" type="button">Next</button>
+<span class="pos" id="pos" aria-live="polite"></span>
+</div>
+<p class="answer" id="answer"></p>
+<div class="stage">
+<div>
+<h4>What the harness sent</h4>
+<div class="wire" tabindex="0" aria-label="Instrument steps"><ol id="steps"></ol></div>
+</div>
+<div class="inst" id="plate"></div>
+</div>
+<p class="small" id="truth"></p>
+</section>
+
+<section>
+<h2>Which check blames the right thing</h2>
+<h3>How often the call is right</h3>
+<p>The call is right when the handler is blamed if it is at fault, and not blamed if it is not.
+Where the handler is fine, a right call does not mean that the fault was found. The last column
+shows what this check said. Each number is out of 200 simulated plates, and calls that are wrong
+more often than right are in bold.</p>
+<p>All 3 checks use the same limits, but the first 2 use only the first read, and only the
+volume the assay uses: 2 uL for the STAR and 30 uL for the EL406. <b>CV and median</b> looks at
+the spread of all wells (CV), and compares each channel or tube with the middle one. <b>1
+volume</b> compares each channel or tube with hand-pipetted wells of the same dye.</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>Handler</th><th>What is wrong</th><th>CV and median</th><th>1 volume</th><th>This check</th><th>What this check said</th></tr></thead>
+<tbody>
+<tr><td>STAR</td><td>nothing</td><td class="num">200</td><td class="num">196</td><td class="num">195</td><td>pass 194, correction 5, new plate 1</td></tr>
+<tr><td>STAR</td><td>1 channel 20% low</td><td class="num">200</td><td class="num">200</td><td class="num">199</td><td>correction 199, new plate 1</td></tr>
+<tr><td>STAR</td><td>1 channel 15% high</td><td class="num">200</td><td class="num">200</td><td class="num">199</td><td>correction 199, new plate 1</td></tr>
+<tr><td>STAR</td><td>all 8 channels 12% low</td><td class="num low">1</td><td class="num">200</td><td class="num">199</td><td>correction 199, new plate 1</td></tr>
+<tr><td>STAR</td><td>all 8 channels 0.4 uL short at every volume</td><td class="num low">2</td><td class="num">200</td><td class="num">199</td><td>correction 198, service 1, new plate 1</td></tr>
+<tr><td>STAR</td><td>1 channel draws only half, 3 times in 10</td><td class="num">183</td><td class="num">199</td><td class="num">199</td><td>service 199, new plate 1</td></tr>
+<tr><td>STAR</td><td>all 8 channels deliver nothing</td><td class="num">200</td><td class="num">200</td><td class="num">199</td><td>service 199, new plate 1</td></tr>
+<tr><td>STAR</td><td>every dye stock 12% weak, STAR fine</td><td class="num">200</td><td class="num">196</td><td class="num">195</td><td>pass 194, correction 5, new plate 1</td></tr>
+<tr><td>STAR</td><td>reader 10% low on 1 row pair, STAR fine</td><td class="num low">25</td><td class="num low">95</td><td class="num">200</td><td>service the reader 200</td></tr>
+<tr><td>STAR</td><td>reader 10% low on 2 mirrored row pairs, STAR fine</td><td class="num low">7</td><td class="num low">79</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>STAR</td><td>reader 6% low on 2 mirrored rows, STAR fine</td><td class="num">200</td><td class="num">181</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>STAR</td><td>reader 6% low on 2 mirrored columns, STAR fine</td><td class="num">200</td><td class="num">196</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>STAR</td><td>reader 4% low in its outermost wells, STAR fine</td><td class="num">200</td><td class="num">109</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>STAR</td><td>reader 10% low in 1 block (rows C to H, columns 2 to 11), STAR fine</td><td class="num">171</td><td class="num">178</td><td class="num">200</td><td>service the reader 200</td></tr>
+<tr><td>EL406</td><td>nothing</td><td class="num">200</td><td class="num">200</td><td class="num">200</td><td>pass 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>1 tube 20% low</td><td class="num">200</td><td class="num">200</td><td class="num">199</td><td>service 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>all 8 tubes 10% low</td><td class="num low">0</td><td class="num">200</td><td class="num">199</td><td>correction 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>1 tube with a CV of about 14%</td><td class="num">129</td><td class="num">200</td><td class="num">199</td><td>service 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>all 8 tubes deliver nothing, as if the pump did not turn</td><td class="num">200</td><td class="num">200</td><td class="num">199</td><td>service 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>dye bottle 12% weak, EL406 fine</td><td class="num">200</td><td class="num">200</td><td class="num">200</td><td>pass 199, new plate 1</td></tr>
+<tr><td>EL406</td><td>reader 10% low on 1 row pair, EL406 fine</td><td class="num low">0</td><td class="num low">0</td><td class="num">200</td><td>service the reader 200</td></tr>
+<tr><td>EL406</td><td>reader 10% low on 2 mirrored row pairs, EL406 fine</td><td class="num low">0</td><td class="num low">0</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>EL406</td><td>reader 6% low on 2 mirrored rows, EL406 fine</td><td class="num">192</td><td class="num">181</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>EL406</td><td>reader 6% low on 2 mirrored columns, EL406 fine</td><td class="num">200</td><td class="num">196</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>EL406</td><td>reader 4% low in its outermost wells, EL406 fine</td><td class="num">200</td><td class="num">170</td><td class="num">200</td><td>new plate 200</td></tr>
+<tr><td>EL406</td><td>reader 10% low in 1 block (rows C to H, columns 2 to 11), EL406 fine</td><td class="num">138</td><td class="num low">0</td><td class="num">200</td><td>service the reader 200</td></tr>
+</tbody></table></div>
+<p>The 1-volume check finds the handler's faults about as well. The dye check adds 2 things: it
+does not blame the handler for these reader faults, and its 3 volumes show which volumes to ask
+for instead.</p>
+<p class="small"><b>The check has blind spots too.</b> It reads dye, so it cannot see a reader
+that is wrong only when it reads cells. A real reader can use different optics for the 2. The
+hand-pipetted wells set the scale. If the hand pipette is 2% off or more, good handlers can get
+corrected, and a bad one that is off by about as much can pass. Check the pipette by weight. A dye
+stock that was diluted wrongly, or a source plate that does not hold the same dye, makes good
+channels look bad. A reader error that looks the same after half a turn can also be missed or
+blamed on the handler: a small one, above all in the middle of the plate, and between the
+hand-pipetted columns even a large one, if it covers only a part of each column. 1 bubble is
+enough to send a good channel for service. And dye in a watery diluent says nothing about DMSO
+(the usual solvent for compounds), or about cells that settle.
+<a href="https://github.com/di-omics/plr-lab-world/tree/main/loop#what-it-cannot-see">The longer
+list</a></p>
+</section>
+
+<section>
+<h2>What it changes</h2>
+<h3>Runs that misjudged at least 1 core</h3>
+<p>Each cell shows how many simulated runs misjudged a core, out of those that gave an answer. The
+number in brackets is the largest error of a core in pEC50, averaged over those runs. Misjudged
+means more than 3 of the model's own sd from the truth. There are 100 runs per cell. "No answer"
+means that every run used up its 6 assay plates.</p>
+<p>Every run keeps only plates with a Z-prime of at least 0.5. Z-prime says how well a plate
+separates the full effect from none. <b>Controls</b> also compares the control wells of each row
+pair with the middle row pair's. <b>Dye check</b> is all the rules.</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>What is wrong</th><th>Z-prime</th><th>Controls</th><th>Dye check</th><th>Plates with the check: dye + assay</th></tr></thead>
+<tbody>
+<tr><td>nothing</td><td class="num">6 of 100 (0.03)</td><td class="num">6 of 100 (0.03)</td><td class="num">7 of 100 (0.03)</td><td class="num">4.2 + 3.1</td></tr>
+<tr><td>1 EL406 tube 20% low</td><td class="num">100 of 100 (0.23)</td><td class="num">no answer</td><td class="num">8 of 100 (0.03)</td><td class="num">5.2 + 3.1</td></tr>
+<tr><td>1 EL406 tube 10% low</td><td class="num">99 of 100 (0.12)</td><td class="num">26 of 27 (0.10)</td><td class="num">8 of 100 (0.03)</td><td class="num">5.2 + 3.1</td></tr>
+<tr><td>1 STAR channel 20% low</td><td class="num">95 of 100 (0.08)</td><td class="num">95 of 100 (0.08)</td><td class="num">8 of 100 (0.03)</td><td class="num">5.1 + 3.0</td></tr>
+<tr><td>1 STAR channel 40% low</td><td class="num">100 of 100 (0.18)</td><td class="num">100 of 100 (0.18)</td><td class="num">6 of 100 (0.03)</td><td class="num">5.1 + 3.0</td></tr>
+<tr><td>1 STAR channel draws only half, 3 times in 10</td><td class="num">90 of 100 (0.08)</td><td class="num">90 of 100 (0.08)</td><td class="num">6 of 100 (0.03)</td><td class="num">5.1 + 3.0</td></tr>
+<tr><td>reader 10% low on 2 rows, in every read</td><td class="num">100 of 100 (0.15)</td><td class="num">17 of 17 (0.14)</td><td class="num">7 of 100 (0.03)</td><td class="num">5.2 + 3.1</td></tr>
+<tr><td>reader 6% low on 2 rows, but only when it reads cells</td><td class="num">98 of 100 (0.09)</td><td class="num">97 of 99 (0.09)</td><td class="num">96 of 98 (0.09)</td><td class="num">5.0 + 3.5</td></tr>
+<tr><td>1 EL406 tube 20% low, starting after the first assay plate</td><td class="num">100 of 100 (0.17)</td><td class="num">no answer</td><td class="num">8 of 99 (0.03)</td><td class="num">7.1 + 5.0</td></tr>
+</tbody></table></div>
+<p><b>The dye check does not help if the reader is wrong only when it reads cells.</b> No dye
+plate can show that. If the error is too small for the controls, it gets through.</p>
+<p>Even when nothing is wrong, some runs misjudge a core. With 8 cores and 3 sd, chance alone
+gives at most about 2 in 100. The rest is mostly that healthy channels and tubes differ a little,
+and the model does not know that.</p>
+<p><b>Size matters.</b> A channel that is 20% low moves its core by about 0.08, or 1.2 times. A
+dispenser tube that is 20% low moves it by about 0.23, or 1.7 times. The controls catch that tube,
+but the run uses up its plates without saying why. These 2 controls cannot catch a weak channel. A
+third one near its EC50, the dose with half the full effect, could catch a large loss. This plate
+does not have one.</p>
+<h3>The pick</h3>
+<p>On average, the pEC50 of the nominated compound is a little below that of the strongest of all 768: 0.08 to 0.10 below with Z-prime only, 0.08 to 0.09 with the controls, and 0.08 to 0.09 with the dye check. So on average, the pick is about as strong with the dye check or without it. But
+when the fault sits on the core of the strongest compound, the pick often leaves that core
+without the dye check. The table covers only those runs. It shows how many still picked from that
+core, out of those that gave an answer. The first row shows the same seeds without a fault:</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>What is wrong</th><th>Z-prime</th><th>Controls</th><th>Dye check</th></tr></thead>
+<tbody>
+<tr><td>nothing</td><td class="num">13 of 15</td><td class="num">13 of 15</td><td class="num">13 of 15</td></tr>
+<tr><td>1 EL406 tube 20% low</td><td class="num">0 of 15</td><td class="num">no answer</td><td class="num">14 of 15</td></tr>
+<tr><td>1 EL406 tube 10% low</td><td class="num">2 of 15</td><td class="num">0 of 6</td><td class="num">14 of 15</td></tr>
+<tr><td>1 STAR channel 20% low</td><td class="num">8 of 15</td><td class="num">8 of 15</td><td class="num">14 of 15</td></tr>
+<tr><td>1 STAR channel 40% low</td><td class="num">1 of 15</td><td class="num">1 of 15</td><td class="num">14 of 15</td></tr>
+<tr><td>1 STAR channel draws only half, 3 times in 10</td><td class="num">9 of 15</td><td class="num">9 of 15</td><td class="num">14 of 15</td></tr>
+<tr><td>reader 10% low on 2 rows, in every read</td><td class="num">1 of 15</td><td class="num">0 of 2</td><td class="num">13 of 15</td></tr>
+<tr><td>reader 6% low on 2 rows, but only when it reads cells</td><td class="num">4 of 15</td><td class="num">4 of 15</td><td class="num">4 of 15</td></tr>
+<tr><td>1 EL406 tube 20% low, starting after the first assay plate</td><td class="num">0 of 15</td><td class="num">no answer</td><td class="num">13 of 15</td></tr>
+</tbody></table></div>
+<p>With one of these faults and no dye check, what the lab believes about its chemistry is
+usually wrong, even when the pick is good. So is everything it builds on that.</p>
+</section>
+
+<section>
+<h2>How it is wired</h2>
+<div class="tablebox"><pre class="wiring">agent               the scripted agent, Claude Code, or any MCP client
+  |                 MCP, 8 tools
+harness             the rules, the run record, the holds
+  |                 MCP, 1 server per instrument
+mover  EL406  LiCONiC  STARlet  reader  person
+  |                 drivers
+simulated instruments, which check what the drivers send
+  |
+1 simulated bench   what is really in each well; the harness cannot see it</pre></div>
+<p>The reader stands in for a BMG LABTECH PHERAstar FSX. Its commands have not been decoded, so
+each one is a placeholder, written TODO_n. The person does what software cannot, such as
+connecting a bottle: no command on the wire names a liquid. Each step goes into a run record
+before it is sent and again when it is answered. The lines form a hash chain, so a change in the
+middle shows.</p>
+<p><a href="https://github.com/di-omics/plr-lab-world/tree/main/loop">Code, rules and limits</a>
+<span class="sep">/</span> <a href="index.html">How each instrument is reached</a>
+<span class="sep">/</span> <a href="replay.html">Each instrument, step by step</a></p>
+</section>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="application/json" id="data">{"requests":[{"request":"dye check on el406","steps":[{"step":"mover.connect","said":"track homed, arm ready","sent":14,"by":"confirmed","wire":""},{"step":"el406.connect","said":"communication tested, state initialized, reset","sent":3,"by":"confirmed","wire":""},{"step":"incubator.connect","said":"handling activated, ready","sent":3,"by":"confirmed","wire":""},{"step":"star.connect","said":"channels initialized","sent":115,"by":"confirmed","wire":""},{"step":"reader.connect","said":"tray in. This is an unverified draft on a synthetic reader, and its commands are TODO_n placeholders","sent":1,"by":"confirmed","wire":""},{"step":"person.connect","said":"a simulated person is at the bench","sent":0,"by":"witnessed","wire":""},{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-01 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"person.connect_bottle","said":"the dye bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"el406.dispense","said":"336 wells in 21 columns","sent":94,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 e1 fe 01 14 00 02 00 00 00 4d 01 0a 00 02 02 00 00 00 00 00 00 01 00 00 00 00"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"NEEDS A PERSON. Tube 4: -21% at 30 uL. A correction cannot fix this: 1 pump drives all 8 tubes, so 1 cannot be corrected alone.","plate":"DYE-01","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"tube","handler":"EL406","volumes":[20.0,30.0,40.0],"rows":[{"element":1,"ok":true,"cells":[[0.6,1.8,true],[-1.3,2.4,true],[0.3,1.9,true]]},{"element":2,"ok":true,"cells":[[0.7,2.1,true],[0.3,3.1,true],[-0.2,1.9,true]]},{"element":3,"ok":true,"cells":[[0.1,2.3,true],[-0.6,1.7,true],[-0.8,1.3,true]]},{"element":4,"ok":false,"cells":[[-20.6,2.0,false],[-20.8,3.0,false],[-20.1,1.5,false]]},{"element":5,"ok":true,"cells":[[-0.0,2.3,true],[0.4,2.1,true],[-0.3,3.2,true]]},{"element":6,"ok":true,"cells":[[1.0,2.0,true],[-0.6,2.8,true],[-0.2,1.6,true]]},{"element":7,"ok":true,"cells":[[0.4,2.2,true],[1.6,2.1,true],[-0.2,1.8,true]]},{"element":8,"ok":true,"cells":[[1.9,1.7,true],[0.4,1.8,true],[0.6,1.9,true]]}],"limits":[[6,6],[5,5],[5,5]],"wells":[null,2.1,-3.4,-2.4,-2.1,-1.7,-0.2,-0.9,1.8,1.2,-3.0,null,4.7,1.6,1.8,-1.4,-1.3,0.1,-1.9,1.7,0.7,0.7,3.9,null,null,1.6,-2.3,-2.1,1.9,-2.0,1.4,0.3,-4.5,-1.0,3.0,null,-1.8,-1.2,-1.2,-1.7,0.8,1.0,-3.9,-1.4,2.5,-0.0,2.6,null,null,-0.1,-0.9,-0.7,-2.4,2.9,-0.6,2.4,-4.4,-1.0,-2.8,null,2.6,-2.4,2.5,4.4,0.8,0.0,0.8,-0.8,3.0,1.8,-1.5,null,null,4.2,-3.0,0.2,3.0,-2.4,2.0,1.4,-2.1,5.1,-0.3,null,5.7,-1.1,-0.3,3.1,-0.3,-0.2,-2.9,-0.8,-1.2,-1.0,-1.3,null,null,-0.6,0.7,0.2,4.4,-2.5,-1.2,1.0,1.2,0.2,-4.1,null,0.9,-2.5,0.3,1.5,-0.6,2.2,-1.6,-2.2,2.6,0.2,-2.6,null,null,-0.2,1.8,0.5,2.1,-2.8,-1.1,-1.6,-2.2,-1.3,-1.5,null,-0.3,0.3,-2.8,-1.6,-2.0,-1.1,-0.4,-0.7,0.6,-2.8,1.6,null,null,-20.3,-20.8,-21.7,-22.3,-18.4,-18.3,-20.1,-20.0,-19.6,-18.9,null,-21.0,-18.5,-21.9,-27.0,-21.1,-18.4,-18.8,-20.6,-20.3,-18.5,-21.9,null,null,-19.9,-23.5,-19.9,-24.8,-18.8,-19.4,-20.5,-20.3,-20.5,-19.1,null,-21.5,-18.9,-20.9,-22.2,-20.2,-20.7,-18.8,-19.7,-19.9,-21.6,-21.6,null,null,-1.1,0.7,-4.6,3.0,-0.8,2.7,0.8,-0.2,2.8,1.6,null,2.1,-1.0,-3.5,4.6,2.0,0.0,-0.1,1.4,1.6,-1.8,-0.3,null,null,-1.9,4.4,-1.1,3.7,0.2,-5.8,-0.6,-1.2,-0.5,-4.2,null,-0.3,-5.7,1.0,-2.8,-1.1,-1.2,1.1,1.9,0.7,-0.5,4.6,null,null,1.1,1.7,-1.7,1.9,5.0,1.0,0.0,-0.3,-0.0,1.5,null,-1.6,0.1,0.1,-1.5,-0.9,-3.1,-3.3,0.1,4.4,-1.1,-0.7,null,null,-0.9,2.5,2.2,-1.1,-5.5,0.2,2.1,-2.3,-3.0,3.0,null,1.4,-3.3,0.0,0.1,-0.0,1.7,0.4,1.5,3.8,-3.5,1.2,null,null,0.8,-0.8,2.2,-4.2,-0.7,-3.8,-0.2,1.8,0.6,-2.4,null,0.9,0.8,-0.2,0.1,-0.5,0.1,1.8,1.8,0.9,1.7,-0.4,null,null,2.4,6.4,0.1,3.5,6.0,-0.2,0.7,0.7,-1.8,2.9,null,0.2,-2.0,3.2,1.8,0.6,-2.1,0.3,-2.3,0.5,1.9,1.9,null,null,0.3,4.4,-2.3,2.9,1.7,1.3,0.6,-1.2,0.9,2.5,null,0.6,-1.1,3.4,1.1,0.8,1.8,-3.1,0.8,-2.0,-1.4,2.3,null,null,3.2,-0.3,3.3,4.0,-0.6,1.5,2.4,0.3,-0.7,3.0,null,0.6,-0.8,-0.5,1.7,4.0,3.5,0.9,0.8,1.2,1.3,-2.4,null]}},{"request":"service el406 4","steps":[{"step":"person.service","said":"el406 tube 4 serviced","sent":0,"by":"witnessed","wire":""}],"answer":"EL406 tube 4 serviced.","no_map":"This request used no plate."},{"request":"dye check on el406","steps":[{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-02 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"person.connect_bottle","said":"the dye bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"el406.dispense","said":"336 wells in 21 columns","sent":94,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 e1 fe 01 14 00 02 00 00 00 4d 01 0a 00 02 02 00 00 00 00 00 00 01 00 00 00 00"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"PASS. Every tube is inside its limits from 20 to 40 uL.","plate":"DYE-02","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"tube","handler":"EL406","volumes":[20.0,30.0,40.0],"rows":[{"element":1,"ok":true,"cells":[[-1.7,2.5,true],[-0.8,1.5,true],[-1.2,1.6,true]]},{"element":2,"ok":true,"cells":[[0.3,1.8,true],[0.2,1.9,true],[0.4,2.1,true]]},{"element":3,"ok":true,"cells":[[-2.4,2.4,true],[-1.0,2.1,true],[-2.8,1.5,true]]},{"element":4,"ok":true,"cells":[[-0.6,2.5,true],[-0.9,2.2,true],[-2.3,1.5,true]]},{"element":5,"ok":true,"cells":[[0.5,2.2,true],[0.7,2.7,true],[-1.4,2.0,true]]},{"element":6,"ok":true,"cells":[[-0.3,2.5,true],[-0.9,1.7,true],[-1.7,2.2,true]]},{"element":7,"ok":true,"cells":[[1.1,2.0,true],[-0.4,1.7,true],[-0.6,1.4,true]]},{"element":8,"ok":true,"cells":[[-0.0,2.3,true],[-0.6,2.7,true],[1.6,1.7,true]]}],"limits":[[6,6],[5,5],[5,5]],"wells":[null,-2.2,-1.6,-2.4,-2.3,-1.0,0.7,-2.7,-1.9,-0.5,-3.1,null,0.4,-0.7,2.4,-2.1,-0.6,-6.4,2.4,-2.2,-3.1,-1.0,-1.8,null,null,3.2,-2.5,-4.4,-2.6,-0.9,1.0,0.9,-2.2,-2.0,-2.2,null,2.1,1.1,-1.0,-0.9,-3.3,-2.3,-1.8,-1.0,-2.0,0.3,-0.5,null,null,2.1,2.1,0.8,0.0,-0.9,0.9,1.4,0.8,2.8,2.7,null,1.3,-0.2,0.1,4.8,2.2,-1.2,-1.1,-2.2,0.9,-0.0,1.5,null,null,1.5,-1.1,2.8,-2.8,-0.6,1.1,1.7,-0.8,-1.7,-3.7,null,-2.8,1.3,-0.7,0.7,-2.8,1.3,-1.4,3.0,0.7,1.6,-3.2,null,null,-2.4,-1.4,0.5,-5.0,-2.9,-3.7,-2.5,-0.5,-3.3,0.1,null,-3.1,-2.6,-2.3,1.2,-3.2,-3.7,1.4,-5.4,-2.7,2.4,-1.3,null,null,2.3,-3.8,-3.5,-4.5,-0.7,-1.7,-6.1,-2.5,-3.3,-0.9,null,-2.7,-3.3,-2.7,-2.4,-4.2,-3.7,-0.8,-1.4,0.8,1.9,-2.6,null,null,-5.4,2.2,-3.1,0.3,-0.3,-3.5,0.4,-1.6,-4.6,-1.2,null,-2.8,-3.8,0.8,1.5,0.4,0.6,-1.1,-4.2,-1.9,-1.0,-1.5,null,null,0.7,0.5,-0.3,3.0,-2.4,-1.7,-2.8,0.1,-1.2,-5.0,null,-2.9,-2.4,-1.1,-4.3,-2.8,1.7,-3.2,-2.8,2.0,2.8,-0.7,null,null,0.5,0.3,1.4,-1.8,2.6,-3.5,1.9,-2.9,2.8,-1.3,null,2.2,-0.9,1.9,-3.8,-2.9,1.1,4.4,-0.7,-0.1,-0.6,-4.6,null,null,0.8,-0.7,-0.3,-1.0,1.1,-2.4,-0.7,3.8,-2.4,-1.8,null,2.7,-1.4,1.4,3.6,-1.6,6.7,-3.7,-2.5,-1.0,0.7,-0.7,null,null,-0.5,0.3,-0.5,4.2,-2.7,-3.6,-4.0,-1.5,-3.7,-2.8,null,-1.5,-0.9,-1.7,-4.4,-3.1,-3.1,2.6,0.0,-1.0,-1.0,-6.2,null,null,-0.5,-0.6,-1.8,-0.1,-2.4,-2.7,-0.2,0.5,-1.4,2.1,null,-2.1,1.3,-2.4,0.5,-3.1,1.9,-0.9,0.2,3.4,0.3,1.3,null,null,3.6,-1.2,-0.3,-1.1,-3.1,-1.3,3.0,0.9,2.3,-1.2,null,1.5,-2.0,3.1,-1.4,-0.1,2.4,0.3,1.0,0.2,-1.5,-0.6,null,null,-0.3,1.3,-1.5,1.9,-3.4,1.2,0.6,-1.9,-0.2,3.9,null,0.8,-0.7,-3.0,0.3,-1.7,1.8,1.0,-1.7,1.0,1.0,-2.8,null,null,-0.3,1.1,1.7,0.6,-1.9,-0.3,-0.5,-0.3,-0.2,0.6,null,-6.4,0.2,1.9,-3.0,1.8,-0.4,-2.4,2.5,0.3,2.5,0.6,null,null,0.9,-0.3,2.2,-6.2,1.1,5.7,2.1,2.2,3.0,1.3,null,0.7,3.7,-1.4,2.9,0.6,3.4,0.1,0.8,-2.7,-4.2,0.2,null]}},{"request":"dye check on star","steps":[{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-03 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_dye_stocks","said":"3 dye stocks on the deck, 2 columns each","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"42 passes, 336 transfers","sent":5881,"by":"confirmed","wire":"C0ASid0176at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the el406 nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"NEEDS CORRECTION. Channel 6: -20% at 20 uL. This is steady across the plate, so it can be corrected.","plate":"DYE-03","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"channel","handler":"STAR","volumes":[2.0,5.0,20.0],"rows":[{"element":1,"ok":true,"cells":[[-0.2,3.1,true],[-0.3,2.0,true],[0.3,1.1,true]]},{"element":2,"ok":true,"cells":[[2.1,2.3,true],[-0.1,1.4,true],[-0.5,1.3,true]]},{"element":3,"ok":true,"cells":[[1.4,2.4,true],[-1.8,1.6,true],[-2.6,1.8,true]]},{"element":4,"ok":true,"cells":[[1.4,2.8,true],[0.2,1.8,true],[-0.3,1.3,true]]},{"element":5,"ok":true,"cells":[[-0.2,3.3,true],[-0.8,1.5,true],[-0.5,1.2,true]]},{"element":6,"ok":false,"cells":[[-18.8,4.3,false],[-18.6,1.6,false],[-19.9,1.5,false]]},{"element":7,"ok":true,"cells":[[-0.0,2.2,true],[-0.1,1.7,true],[0.2,1.3,true]]},{"element":8,"ok":true,"cells":[[1.8,2.0,true],[-1.6,1.9,true],[-1.3,0.9,true]]}],"limits":[[8,8],[6,6],[5,4]],"wells":[null,2.3,-0.5,-1.9,2.7,-0.3,0.8,4.8,-1.1,-1.7,2.4,null,-2.1,1.2,-2.3,0.2,-0.3,0.7,-3.8,0.5,0.6,0.8,1.1,null,null,-5.3,-2.1,1.0,0.1,2.9,-0.7,-3.8,0.6,0.8,1.4,null,-1.7,1.0,-3.6,3.5,-0.1,-4.5,1.2,0.4,1.7,-2.3,2.0,null,null,1.7,-0.7,-2.8,2.9,1.8,-0.7,2.6,-0.9,0.8,2.1,null,0.3,-1.0,-0.7,2.0,-0.7,3.7,-1.8,1.4,5.5,-2.0,0.3,null,null,0.9,0.7,1.4,2.8,1.3,-0.7,-4.2,-0.1,0.3,4.0,null,-0.8,-2.1,2.7,-2.0,-0.6,3.9,1.7,-2.0,2.0,-0.9,-1.3,null,null,4.1,-3.6,0.1,0.8,-0.4,-4.1,-2.0,-4.3,-2.5,1.0,null,-0.9,-0.0,-0.7,-2.8,-2.6,3.8,-2.1,-4.0,5.9,-2.9,-4.3,null,null,-0.3,-2.9,-2.7,3.5,-1.2,-3.6,-1.0,-0.6,-2.8,0.5,null,-0.8,-2.5,-0.7,-2.9,-5.2,0.1,1.4,-1.9,4.6,-0.5,0.3,null,null,-0.7,3.3,0.9,-1.5,2.1,-2.5,-3.5,1.1,-0.0,1.0,null,0.8,-1.1,5.8,-1.7,0.4,3.6,-1.3,1.0,3.4,-2.9,-0.4,null,null,2.4,1.6,-0.9,1.8,0.5,-2.7,5.1,-0.1,1.4,-0.1,null,2.6,-0.5,4.8,-1.6,0.7,-1.8,-1.0,-1.0,-0.4,-0.9,0.7,null,null,-3.9,0.8,1.0,4.2,-1.3,-1.2,0.6,1.1,-0.5,4.1,null,0.3,-2.3,-0.3,-2.4,-1.0,0.4,1.1,-1.4,1.4,-2.6,-1.5,null,null,3.4,-1.4,-0.0,2.1,-1.5,0.1,-0.6,-3.5,-1.0,-1.9,null,0.3,-0.1,-7.4,0.2,-1.5,-2.0,-0.8,2.1,-2.7,-1.3,0.3,null,null,-19.5,-18.4,-18.8,-21.4,-19.8,-21.5,-17.8,-18.6,-19.6,-16.1,null,-17.3,-22.4,-16.6,-18.2,-21.0,-19.9,-18.8,-19.4,-20.1,-17.5,-19.4,null,null,-15.0,-20.7,-19.8,-25.8,-17.0,-17.4,-16.9,-19.7,-19.7,-25.3,null,-20.8,-20.1,-16.1,-16.5,-19.7,-17.7,-18.9,-19.1,-14.6,-17.7,-20.3,null,null,1.0,1.9,-1.0,-0.7,-1.6,1.6,-1.7,-0.0,0.4,4.0,null,-3.5,2.0,0.9,-1.5,-1.5,2.4,2.7,0.5,-2.5,0.0,-0.9,null,null,0.8,-0.0,-1.0,1.6,-1.0,1.2,-0.8,1.4,-1.8,-3.8,null,-0.7,1.2,2.4,2.0,1.2,-2.5,0.4,1.5,-1.5,-1.2,-0.4,null,null,-0.2,-2.4,-0.8,1.6,-2.5,-2.5,0.9,1.3,-0.2,2.3,null,-1.6,-1.5,2.1,-2.5,-3.4,3.7,-2.5,-0.7,-0.5,1.4,-2.0,null,null,-0.1,-3.9,-0.3,3.9,-2.7,-2.1,5.4,-3.4,-1.4,1.4,null,2.1,-1.4,-1.5,-3.3,-0.8,4.4,-2.0,-0.7,1.3,-0.7,-0.7,null]}},{"request":"apply the correction from DYE-03","steps":[],"answer":"Corrected. It gets no certificate until a new check passes.","no_map":"This request used no plate."},{"request":"dye check on star","steps":[{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-04 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_dye_stocks","said":"3 dye stocks on the deck, 2 columns each","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"42 passes, 336 transfers","sent":5880,"by":"confirmed","wire":"C0ASid6056at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the el406 nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"PASS. Every channel is inside its limits from 2 to 20 uL.","plate":"DYE-04","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"channel","handler":"STAR","volumes":[2.0,5.0,20.0],"rows":[{"element":1,"ok":true,"cells":[[0.6,3.9,true],[-0.1,1.5,true],[-0.0,1.5,true]]},{"element":2,"ok":true,"cells":[[0.9,2.0,true],[0.0,1.1,true],[-0.6,1.5,true]]},{"element":3,"ok":true,"cells":[[-1.3,2.1,true],[0.0,1.5,true],[-1.4,1.2,true]]},{"element":4,"ok":true,"cells":[[1.5,2.6,true],[0.5,1.3,true],[-0.2,1.2,true]]},{"element":5,"ok":true,"cells":[[-1.2,3.8,true],[-0.0,1.9,true],[-0.4,1.4,true]]},{"element":6,"ok":true,"cells":[[-3.4,2.3,true],[0.8,1.9,true],[0.4,1.5,true]]},{"element":7,"ok":true,"cells":[[-0.8,2.2,true],[0.8,1.2,true],[0.3,0.9,true]]},{"element":8,"ok":true,"cells":[[2.8,3.2,true],[0.7,1.5,true],[-0.9,1.1,true]]}],"limits":[[8,8],[6,6],[5,4]],"wells":[null,-3.5,2.4,0.2,1.8,-0.0,-3.2,3.9,0.0,2.6,-0.4,null,0.6,-0.2,4.6,0.9,1.3,-1.3,-0.4,0.2,-6.6,-2.7,1.5,null,null,6.7,1.1,-0.2,-4.4,-3.3,-0.4,3.2,0.8,-0.5,4.5,null,-0.5,-0.5,1.8,0.6,-2.0,1.9,-0.9,1.8,-3.2,0.5,-1.1,null,null,1.2,0.2,2.3,4.5,-1.8,1.2,-1.2,1.5,-0.9,-2.8,null,-0.5,-0.0,1.4,1.7,-2.4,3.1,0.2,-2.2,-0.1,0.7,-0.1,null,null,0.8,-0.7,-1.9,1.7,-1.5,-1.0,-0.9,-0.2,1.6,-0.3,null,-0.7,-0.3,1.1,-0.4,-1.1,0.3,1.2,-2.4,3.8,0.8,-0.7,null,null,-3.9,-1.6,-0.5,-0.0,-2.3,-2.2,-0.4,0.9,0.2,-3.5,null,0.1,-2.9,-0.5,-0.9,-3.0,1.9,1.5,-2.3,0.2,3.1,-0.5,null,null,1.4,0.3,0.1,-4.5,-2.7,-2.9,-3.6,0.3,-1.3,-2.8,null,0.8,-1.4,-1.0,0.4,-1.9,-1.1,-0.8,-0.6,-0.0,0.9,-0.3,null,null,-1.1,0.6,-1.7,5.2,-1.3,1.4,-1.9,3.5,-0.6,3.7,null,-0.7,0.8,4.6,0.0,-0.7,5.2,2.7,0.1,2.0,-0.1,0.2,null,null,0.2,-0.1,0.2,0.8,0.1,-1.1,-2.0,0.3,-1.5,-1.3,null,1.1,0.5,4.5,0.4,-1.4,0.3,-0.4,2.4,1.1,0.6,-0.7,null,null,-0.9,1.8,-3.1,-6.0,-2.2,-1.7,4.9,-0.4,-0.1,-2.1,null,-1.0,-0.9,-3.3,0.3,-0.7,1.3,0.2,-2.4,-2.8,-0.4,0.1,null,null,-3.3,-2.2,-0.5,-3.9,-2.6,0.1,-5.9,-0.3,-0.1,4.8,null,4.2,0.8,-4.0,-0.9,1.9,0.1,2.7,-0.4,4.5,0.5,2.0,null,null,-2.2,1.8,0.0,-5.8,-0.5,2.0,-2.1,0.3,1.9,-3.1,null,1.4,0.2,-3.7,-1.0,2.3,-6.4,4.6,-2.6,1.3,4.0,-0.3,null,null,-1.8,1.2,-0.5,-1.8,0.0,2.9,-5.0,0.1,0.2,-4.9,null,2.0,0.9,-2.6,0.6,0.0,-7.0,-3.0,1.0,-3.1,-0.3,-1.9,null,null,0.7,0.5,1.4,-0.9,-0.0,0.7,-0.5,-0.9,-1.2,-0.4,null,1.8,0.1,-3.1,0.1,1.3,-0.5,2.9,1.2,2.6,1.0,-1.1,null,null,-2.1,-0.5,-0.5,1.8,2.0,0.5,1.2,1.9,1.2,-1.9,null,0.2,-1.0,-0.8,-1.1,-0.0,-0.7,1.8,0.7,-6.1,1.6,0.4,null,null,3.3,1.3,-2.1,4.5,3.7,-1.7,4.7,1.9,-1.0,-3.5,null,1.8,0.3,4.0,1.7,-1.4,-1.3,-1.6,0.1,4.7,1.4,-0.4,null,null,-1.6,0.5,-1.6,9.0,-0.0,-0.9,1.4,-0.6,-2.5,2.3,null,0.3,-1.0,6.2,-1.8,-1.9,3.1,-0.6,-0.1,2.3,1.3,1.8,null]}},{"request":"round with side groups [11, 40, 48, 58, 60, 64, 72, 75, 85, 94]","steps":[{"step":"person.new_plate","said":"ASSAY-01 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the cells bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 dc fb 01 1e 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"16 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_compounds","said":"80 compounds and 2 controls on the deck","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"48 passes, 384 transfers","sent":6720,"by":"confirmed","wire":"C0ASid1937at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"1 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, counts","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 02 00 02 1a 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"Z-prime 0.73. No row pair's controls are more than 1.6% off the middle one's. The round stays open until both handlers pass another check.","plate":"ASSAY-01","no_map":"This plate says too little to draw a map.","map":{"kind":"assay","cores":[[-0.33,0.03],[0.35,0.03],[-0.02,0.03],[0.11,0.03],[-0.36,0.03],[0.29,0.03],[0.01,0.03],[-0.05,0.03]],"wells":[29,27,20,17,24,21,11,10,22,11,35,29,26,29,22,19,18,16,15,17,2,-2,92,99,24,36,26,23,18,21,18,14,17,22,25,23,25,25,22,19,16,16,13,12,2,-3,93,104,66,62,53,54,47,53,48,52,54,59,79,77,67,68,56,46,46,50,38,40,0,0,100,103,67,65,47,49,53,56,56,44,55,55,67,66,61,59,52,46,49,44,45,47,3,1,91,107,53,51,41,34,33,37,35,35,35,30,42,39,31,32,34,28,26,28,24,28,-1,1,94,93,41,48,34,33,34,35,38,37,27,33,42,40,29,32,39,35,31,29,26,24,0,4,104,107,55,65,41,43,36,35,37,28,50,50,49,56,37,30,50,48,35,38,31,33,1,0,101,103,49,55,44,43,41,35,33,31,49,56,48,58,32,36,48,49,28,29,34,37,-1,1,98,103,30,27,22,20,18,15,14,9,21,20,27,26,19,20,18,17,13,13,18,17,0,0,72,99,24,22,18,24,15,16,12,14,28,21,31,29,24,20,20,16,13,15,16,17,2,1,106,100,60,50,52,46,56,46,49,56,51,54,58,57,52,55,61,60,43,37,50,44,-1,1,102,111,55,48,41,52,52,57,43,52,61,55,64,65,48,46,56,58,56,42,36,50,-3,-3,100,101,41,44,54,36,19,28,25,29,46,40,52,51,44,36,36,35,28,32,26,21,2,-1,100,101,50,47,38,41,24,28,29,25,49,46,49,54,33,41,39,40,30,27,27,28,-1,2,99,101,42,39,34,32,28,22,37,37,25,35,55,43,41,32,33,36,28,22,30,26,-2,-1,99,94,36,41,28,33,20,30,33,32,32,34,50,47,34,32,39,32,19,28,27,24,-3,-1,115,106]}},{"request":"round with side groups [1, 4, 8, 20, 39, 53, 68, 71, 77, 82]","steps":[{"step":"person.new_plate","said":"ASSAY-02 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the cells bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 dc fb 01 1e 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"16 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_compounds","said":"80 compounds and 2 controls on the deck","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"48 passes, 384 transfers","sent":6720,"by":"confirmed","wire":"C0ASid8657at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"1 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, counts","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 02 00 02 1a 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"Z-prime 0.74. No row pair's controls are more than 3.8% off the middle one's. The round stays open until both handlers pass another check.","plate":"ASSAY-02","no_map":"This plate says too little to draw a map.","map":{"kind":"assay","cores":[[-0.29,0.02],[0.35,0.02],[-0.03,0.02],[0.1,0.02],[-0.38,0.02],[0.3,0.02],[0.01,0.02],[-0.06,0.02]],"wells":[58,51,42,50,42,38,44,45,44,41,56,53,40,47,44,51,58,60,59,52,0,-1,108,95,55,58,44,43,42,45,46,42,47,45,50,53,44,49,45,47,60,52,50,48,-2,0,113,98,84,84,70,68,74,64,84,77,78,82,81,81,72,81,83,74,74,82,80,86,2,-1,101,106,90,80,79,86,73,77,78,71,75,83,86,88,74,80,89,87,79,73,74,77,1,1,102,109,57,56,68,61,65,52,60,53,57,67,55,61,64,58,58,60,63,70,54,62,-1,0,108,103,61,54,75,72,59,60,54,52,64,70,60,50,59,52,51,64,63,70,58,54,-1,1,100,102,69,64,71,68,64,66,57,70,78,74,69,71,55,63,70,70,66,69,64,74,-1,-1,102,82,67,66,72,74,70,60,51,65,72,65,61,70,61,65,68,74,67,65,76,76,1,1,88,109,33,33,43,42,35,36,45,43,41,44,47,51,35,41,38,36,43,45,41,44,-2,-1,97,98,36,40,41,38,39,35,37,48,42,32,47,49,49,31,38,40,41,41,45,39,3,1,103,91,90,88,90,74,71,71,62,67,79,77,77,78,77,78,80,83,77,69,75,66,0,-1,112,89,86,76,79,68,75,73,60,70,85,64,82,92,75,79,85,77,87,63,81,85,2,2,109,97,64,67,63,63,60,57,56,64,65,66,73,74,66,78,69,59,64,65,63,59,0,-3,102,95,69,54,57,61,59,54,54,62,63,58,62,63,60,65,68,65,59,60,70,78,-2,-1,98,91,49,53,64,61,51,56,58,58,65,76,60,54,69,63,58,56,54,54,53,65,1,2,104,100,51,56,58,52,55,52,57,53,64,70,54,62,64,72,58,63,52,59,55,61,-1,1,89,100]}},{"request":"round with side groups [3, 10, 14, 22, 26, 47, 54, 55, 70, 95]","steps":[{"step":"person.new_plate","said":"ASSAY-03 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the cells bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 dc fb 01 1e 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"16 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_compounds","said":"80 compounds and 2 controls on the deck","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"48 passes, 384 transfers","sent":6720,"by":"confirmed","wire":"C0ASid5378at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the incubator nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"incubator.store","said":"in cassette 1, position 1","sent":7,"by":"confirmed","wire":"ST 1904"},{"step":"incubator.wait","said":"1 h passed, 37.0 deg C","sent":1,"by":"confirmed","wire":""},{"step":"incubator.fetch","said":"on the transfer station","sent":7,"by":"confirmed","wire":"ST 1905"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, counts","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 02 00 02 1a 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"Z-prime 0.76. No row pair's controls are more than 1.9% off the middle one's. The round stays open until both handlers pass another check.","plate":"ASSAY-03","no_map":"This plate says too little to draw a map.","map":{"kind":"assay","cores":[[-0.28,0.02],[0.35,0.02],[-0.01,0.02],[0.1,0.02],[-0.39,0.02],[0.28,0.02],[0.01,0.02],[-0.06,0.02]],"wells":[44,44,40,35,57,58,45,52,52,47,55,46,44,47,41,41,49,52,49,58,0,0,94,102,54,43,37,44,51,50,41,52,47,37,45,49,43,53,51,46,53,55,51,49,1,-1,96,104,78,85,75,87,70,68,88,75,71,99,84,82,92,80,73,78,77,74,75,77,2,1,112,95,72,81,72,80,75,80,65,72,80,81,91,83,74,77,93,81,78,78,73,75,-2,-1,99,96,55,64,59,52,54,58,65,65,64,66,63,67,68,71,60,66,58,64,61,66,1,0,93,111,61,65,64,58,63,58,59,65,72,69,70,64,68,72,63,67,71,65,64,63,1,-1,92,100,62,64,76,63,62,63,65,61,69,68,69,67,77,68,65,68,59,59,67,70,-1,-1,88,102,67,62,67,68,65,74,68,58,65,74,71,72,65,63,77,66,64,65,74,58,1,0,101,100,36,37,46,31,45,47,33,35,44,37,45,41,40,35,41,39,40,43,42,41,0,-1,92,110,41,40,35,31,35,46,35,33,36,41,40,41,38,38,43,39,47,45,38,39,3,0,105,100,85,84,82,75,91,83,67,77,70,64,74,72,82,76,73,77,82,73,70,77,0,0,94,111,77,72,86,63,66,83,78,77,65,77,70,70,70,81,73,77,70,67,68,72,1,0,100,104,58,57,67,58,71,64,53,70,64,62,58,56,59,63,66,67,56,57,61,66,2,-1,107,108,66,55,67,63,69,60,55,56,60,70,55,53,58,68,61,75,55,61,65,65,-1,-1,105,85,68,65,63,62,58,63,59,61,54,54,63,61,70,57,62,62,57,59,54,50,-1,-1,96,100,68,56,56,57,62,74,51,56,59,61,72,70,52,55,57,62,51,58,56,65,-1,-1,95,106]}},{"request":"dye check on el406","steps":[{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-05 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"person.connect_bottle","said":"the dye bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"el406.dispense","said":"336 wells in 21 columns","sent":94,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 e1 fe 01 14 00 02 00 00 00 4d 01 0a 00 02 02 00 00 00 00 00 00 01 00 00 00 00"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"PASS. Every tube is inside its limits from 20 to 40 uL.","plate":"DYE-05","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"tube","handler":"EL406","volumes":[20.0,30.0,40.0],"rows":[{"element":1,"ok":true,"cells":[[-0.4,2.5,true],[-1.5,2.1,true],[-1.7,1.9,true]]},{"element":2,"ok":true,"cells":[[1.5,1.4,true],[0.6,1.5,true],[-0.9,2.2,true]]},{"element":3,"ok":true,"cells":[[-0.4,1.6,true],[-0.6,2.0,true],[-1.8,2.0,true]]},{"element":4,"ok":true,"cells":[[-0.9,1.6,true],[-0.9,1.8,true],[-2.0,1.9,true]]},{"element":5,"ok":true,"cells":[[1.7,2.1,true],[0.7,2.7,true],[-1.3,2.5,true]]},{"element":6,"ok":true,"cells":[[-0.1,2.7,true],[0.3,2.1,true],[-0.2,1.7,true]]},{"element":7,"ok":true,"cells":[[0.8,2.1,true],[0.7,2.0,true],[-0.3,2.4,true]]},{"element":8,"ok":true,"cells":[[1.2,2.2,true],[1.2,1.5,true],[0.9,1.3,true]]}],"limits":[[6,6],[5,5],[5,5]],"wells":[null,2.9,-3.9,-1.8,0.4,1.0,-1.7,0.2,-3.5,-0.4,-4.8,null,-2.4,1.0,1.8,-1.0,-3.5,3.4,-3.0,-2.7,0.5,-1.6,2.3,null,null,0.5,0.7,-1.2,-4.9,-3.4,-3.2,-0.1,3.2,-1.6,-2.6,null,-3.0,-5.0,-1.8,-0.6,-2.5,0.2,-2.9,-2.9,-0.9,-1.1,-0.5,null,null,2.7,-1.6,-1.5,2.9,1.4,-2.8,1.4,2.3,-0.6,1.0,null,0.2,-2.9,0.9,1.2,3.2,0.1,3.2,-3.6,-1.5,0.4,1.3,null,null,0.2,-1.0,1.3,3.6,0.3,-3.2,1.6,1.8,-1.2,0.1,null,0.4,-2.7,2.9,-2.3,-0.2,2.9,1.2,-2.0,1.5,0.4,2.5,null,null,-0.1,-1.3,-3.0,0.0,4.6,2.6,0.6,0.3,-2.7,-2.3,null,-1.5,-4.3,1.1,-2.1,-0.0,2.2,-2.2,-0.5,-1.0,-1.7,-0.9,null,null,1.5,-2.3,-4.1,0.7,-0.8,-3.0,-1.3,1.4,-1.7,-0.4,null,-2.5,0.6,-1.4,-2.2,-2.3,-3.2,0.7,-1.6,-2.6,0.8,-4.2,null,null,0.9,-2.2,-0.0,0.6,-1.8,-1.5,-0.6,2.5,-2.8,-0.3,null,0.8,-2.8,-2.6,-4.1,-1.3,-0.1,-2.9,-1.9,-3.3,-1.7,-2.6,null,null,-1.8,-1.0,-1.1,-1.1,1.3,-3.9,-3.9,-1.7,-0.5,-1.2,null,-0.0,-0.0,-0.4,-0.8,-6.2,-0.4,-1.7,-3.5,1.9,0.6,0.5,null,null,3.6,4.3,-3.1,-1.0,-0.9,-3.8,0.6,-2.6,0.1,1.8,null,-2.5,1.2,0.1,1.3,-2.4,5.3,1.0,-3.1,-0.9,0.0,1.2,null,null,0.2,-3.4,-3.8,0.6,2.5,-2.4,0.4,3.3,1.9,4.7,null,-0.1,0.8,2.1,2.1,-5.5,2.4,-1.4,1.5,4.5,5.6,-0.7,null,null,1.5,0.3,-0.5,2.9,0.8,-2.8,3.2,3.7,2.2,4.4,null,-0.3,-0.5,-0.2,3.3,0.1,0.3,1.5,0.5,1.3,-0.4,-0.5,null,null,-2.1,2.3,0.6,-0.0,-1.7,0.8,-3.0,-1.4,0.6,-3.6,null,-1.7,-1.5,-0.2,-1.3,0.9,-4.8,-3.3,1.4,-0.9,2.4,-4.3,null,null,3.7,1.5,0.4,0.9,0.0,1.5,3.0,4.6,-2.5,1.8,null,-0.8,0.4,-2.2,2.0,-0.9,-1.0,-2.1,-1.8,0.1,1.2,-2.9,null,null,1.4,-0.7,1.2,-1.3,-1.4,-3.1,-3.6,-2.8,0.2,1.9,null,2.0,-1.8,1.4,1.5,5.3,3.1,3.0,2.2,2.0,1.2,-2.5,null,null,3.5,0.8,0.5,4.1,-1.7,0.4,1.9,0.8,0.8,-2.4,null,2.2,0.3,1.4,2.9,2.8,0.8,3.3,1.8,2.6,-0.3,-0.1,null,null,3.0,3.9,1.9,0.5,0.3,-1.0,-3.7,0.8,0.4,1.2,null,-0.1,-1.2,-0.0,2.0,3.1,4.0,0.8,2.2,0.2,1.3,1.3,null]}},{"request":"dye check on star","steps":[{"step":"person.prepare_dye_plate","said":"48 wells pipetted by hand; DYE-06 is in the hotel","sent":0,"by":"witnessed","wire":""},{"step":"person.connect_bottle","said":"the diluent bottle is connected","sent":0,"by":"witnessed","wire":""},{"step":"el406.prime","said":"primed 500 uL; the wire names no liquid","sent":14,"by":"confirmed","wire":"01 02 90 00 01 00 00 0b 00 67 fe 01 f4 01 00 00 02 01 00 01 00 00"},{"step":"mover.move_plate","said":"on the el406 nest","sent":19,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.dispense","said":"384 wells in 24 columns","sent":14,"by":"confirmed","wire":"01 02 8f 00 01 00 00 18 00 c8 fb 01 32 00 02 00 00 00 4d 01 0a 00 02 ff ff ff 00 00 00 00 01 00 00 00 00"},{"step":"mover.move_plate","said":"on the star nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"person.load_dye_stocks","said":"3 dye stocks on the deck, 2 columns each","sent":0,"by":"witnessed","wire":""},{"step":"star.transfer","said":"42 passes, 336 transfers","sent":5880,"by":"confirmed","wire":"C0ASid2099at0 0 0 0 0 0 0 0tm1 1 1 1 1 1 1 1xp03433 03433 03433 03433 03433 03433 03433 03433yp1457 1367 1277 1187 109 ..."},{"step":"mover.move_plate","said":"on the el406 nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"el406.shake","said":"shaken 60 s","sent":14,"by":"confirmed","wire":"01 02 a3 00 01 00 00 0c 00 0c ff 01 01 3c 00 03 00 00 00 00 00 00 00"},{"step":"reader.open_tray","said":"tray out","sent":1,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the reader nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.turn_plate","said":"on the reader nest, turned by half a turn","sent":11,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=180,speed=100,mvacc=2000,wait=True)"},{"step":"reader.read_plate","said":"384 values, OD","sent":4,"by":"confirmed","wire":"02 00 0f 3f 54 4f 44 4f 5f 33 01 00 02 19 0d"},{"step":"reader.open_tray","said":"tray out","sent":3,"by":"confirmed","wire":""},{"step":"mover.move_plate","said":"on the waste nest","sent":15,"by":"confirmed","wire":"set_position(x=300,y=200,z=100,roll=180,pitch=0,yaw=0,speed=100,mvacc=2000,wait=True)"}],"answer":"PASS. Every channel is inside its limits from 2 to 20 uL. Both handlers have now passed on either side of ASSAY-01, ASSAY-02 and ASSAY-03, so they count.","plate":"DYE-06","no_map":"This plate says too little to draw a map.","map":{"kind":"dye","element":"channel","handler":"STAR","volumes":[2.0,5.0,20.0],"rows":[{"element":1,"ok":true,"cells":[[1.2,2.0,true],[-0.4,1.3,true],[0.3,1.2,true]]},{"element":2,"ok":true,"cells":[[1.4,1.8,true],[-0.7,1.1,true],[-0.6,0.9,true]]},{"element":3,"ok":true,"cells":[[0.3,3.2,true],[-1.4,2.0,true],[-1.2,1.5,true]]},{"element":4,"ok":true,"cells":[[1.3,2.8,true],[-0.5,1.2,true],[-0.0,1.1,true]]},{"element":5,"ok":true,"cells":[[0.3,2.3,true],[-1.9,1.6,true],[0.1,1.2,true]]},{"element":6,"ok":true,"cells":[[-2.1,1.7,true],[-0.1,2.6,true],[0.1,1.9,true]]},{"element":7,"ok":true,"cells":[[1.2,2.0,true],[-0.4,2.0,true],[1.3,0.9,true]]},{"element":8,"ok":true,"cells":[[2.8,2.9,true],[-1.1,1.8,true],[-0.2,1.3,true]]}],"limits":[[8,8],[6,6],[5,4]],"wells":[null,3.5,-0.7,0.4,1.0,2.1,1.8,0.6,0.9,1.9,4.8,null,0.5,0.1,0.3,0.4,0.0,2.3,-1.8,2.2,4.1,-1.3,-0.5,null,null,-2.1,0.2,-0.4,1.3,-1.7,2.0,1.6,-2.1,-0.6,-0.7,null,0.3,-0.0,-1.9,-0.1,-0.5,0.3,-1.0,-1.2,2.5,-1.9,-1.4,null,null,1.0,-1.8,-0.3,-1.3,-0.8,-1.4,1.8,-1.2,-1.9,1.0,null,0.9,0.1,4.5,-0.2,0.7,1.4,-1.9,0.1,1.7,-0.8,-0.9,null,null,-1.1,-1.8,-0.6,5.7,0.1,-0.6,1.0,-0.2,0.1,-0.2,null,-2.1,-1.1,1.7,1.2,0.8,1.4,-1.0,-1.8,1.3,0.5,-1.8,null,null,-0.8,-1.0,-0.6,3.8,0.1,-1.7,-1.2,-3.7,-3.2,3.8,null,-2.8,0.7,-1.8,-1.2,-3.4,0.8,-0.2,-0.9,-5.3,-4.8,-1.0,null,null,-3.0,0.6,0.9,-0.9,0.0,-2.6,3.2,-4.0,-1.6,0.3,null,-0.4,0.6,5.8,-0.7,-1.2,-3.6,2.1,0.6,2.8,-3.1,-2.9,null,null,4.8,-0.4,-1.3,3.0,-2.0,-0.3,-1.3,-1.5,-0.7,4.1,null,1.4,1.4,2.5,-1.8,-2.1,-4.8,-0.9,-0.9,5.6,0.2,-0.6,null,null,1.6,-0.8,0.6,2.3,-0.1,0.9,-0.1,0.2,2.1,0.6,null,-2.4,0.2,-0.9,0.4,-0.5,2.3,1.3,0.6,-1.0,-1.3,0.3,null,null,-4.5,-4.4,-0.5,-2.4,-3.2,-0.7,1.7,1.5,-1.1,-1.4,null,-2.2,-2.0,-1.1,-2.7,0.9,1.2,-0.6,2.1,3.6,-2.0,0.2,null,null,0.6,-3.8,-0.4,3.5,-0.4,1.4,0.5,-1.9,2.1,1.8,null,-0.4,0.3,1.9,-2.5,0.2,1.1,-2.7,0.3,-2.3,-0.8,-0.9,null,null,-0.4,0.6,-2.6,-1.4,-0.3,0.7,-3.1,1.1,0.1,-2.8,null,5.3,-0.9,-2.6,1.9,0.8,-2.2,-1.7,-1.6,-2.4,-2.1,-1.2,null,null,-4.0,0.7,2.8,1.9,0.6,-1.0,-3.7,0.6,0.2,-0.5,null,-2.5,2.3,-2.2,3.1,1.9,-4.3,-3.8,-2.7,-1.4,-4.1,2.8,null,null,0.7,-0.9,2.5,2.7,3.7,2.6,2.6,-0.5,-0.0,0.2,null,1.5,1.3,-2.6,-2.2,2.6,4.2,-3.4,1.4,0.2,-1.2,0.8,null,null,2.1,-2.5,2.0,3.2,-2.0,0.3,-0.0,0.0,1.7,0.5,null,2.7,1.3,0.2,-0.3,-0.2,-1.6,-0.7,1.6,3.9,-0.1,0.4,null,null,-1.6,0.3,-1.7,1.3,-2.5,-0.5,0.5,-0.2,-1.0,2.8,null,-0.9,1.4,3.4,0.8,-1.6,1.8,-2.9,-0.9,2.3,2.3,0.1,null,null,3.3,-0.6,-1.1,8.6,-1.2,-0.3,1.6,-2.7,2.8,2.9,null,1.3,1.4,5.5,-3.2,-1.6,-1.2,-2.6,0.4,8.3,-3.1,0.4,null]}},{"request":"nominate C2-S53","steps":[],"answer":"Nominated C2-S53: core 2 with side group 53. The run is over. In the hidden truth its pEC50 is 7.69, and the strongest of all 768 compounds is C2-S47 with 7.70.","no_map":"This request used no plate."}],"chart":{"without":[[-0.184,0.0294],[-0.1848,0.0209],[-0.1842,0.017]],"with":[[0.0002,0.0294],[0.0008,0.0209],[0.0015,0.017]]},"truth":"EL406 tube 4 and STAR channel 6 each deliver 20% too little","cores":[-0.29,0.33,-0.01,0.11,-0.38,0.32,0.0,-0.07],"counts":{"requests":12,"steps":175,"lines":377,"star":37916}}</script>
+<script>
+"use strict";
+// All text goes in with textContent. The data is the JSON block above: nothing is fetched.
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+
+function make(tag, attrs, ...children) {
+  const svg = ["svg", "g", "rect", "line", "path", "circle", "text"].includes(tag);
+  const node = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  for (const c of children) node.append(c);
+  return node;
+}
+const signed = (x, digits) => {
+  const size = Math.abs(x).toFixed(digits);
+  return (Number(size) === 0 ? "" : x < 0 ? "-" : "+") + size;
+};
+
+// -- tooltip ---------------------------------------------------------------------------------
+
+const tip = $("tip");
+function showTip(lines, x, y) {
+  tip.replaceChildren();
+  for (const [value, label, color] of lines) {
+    const row = make("div");
+    if (color) { const key = make("i"); key.style.borderColor = color; row.append(key); }
+    row.append(make("b", {}, value), " " + label);
+    tip.append(row);
+  }
+  tip.hidden = false;
+  const box = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - box.width - 8)) + "px";
+  tip.style.top = Math.max(8, y - box.height - 12) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+
+// -- numbers of the recorded run -------------------------------------------------------------
+
+for (const [value, label] of [
+  [data.counts.requests, "requests that changed something"],
+  [data.counts.steps, "instrument steps"],
+  [data.counts.star.toLocaleString("en-US"), "messages to the STARlet"],
+  [data.counts.lines, "record lines, hash chain verified"]]) {
+  $("counts").append(make("li", {}, make("b", {}, String(value)), make("span", {}, label)));
+}
+
+// -- the chart -------------------------------------------------------------------------------
+
+const SERIES = [
+  {key: "without", name: "Plate controls only", color: "#eb6834"},
+  {key: "with", name: "With the dye check", color: "#2a78d6"}];
+
+function drawChart() {
+  // Drawn at its real width, so the text keeps its size on a phone.
+  const W = Math.max(320, Math.min(760, $("chart").clientWidth || 760)), narrow = W < 560;
+  const H = 300, left = 46, right = narrow ? 14 : 176, top = 14, bottom = 34;
+  const x = (round) => left + (round - 1) * (W - left - right) / 2;
+  const y = (v) => top + (0.1 - v) / 0.4 * (H - top - bottom);
+  const svg = make("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label":
+    "With plate controls only, the error in pEC50 stays near -0.18 after each of 3 rounds " +
+    "while its band shrinks. With the dye check it stays near 0."});
+  for (const v of [0.1, 0, -0.1, -0.2, -0.3]) {
+    svg.append(make("line", {x1: left, x2: W - right, y1: y(v), y2: y(v),
+      stroke: v === 0 ? "#9a9da1" : "#e3e3e1", "stroke-width": 1}));
+    svg.append(make("text", {x: left - 8, y: y(v) + 4, "text-anchor": "end"},
+      v === 0 ? "0" : signed(v, 1)));
+  }
+  for (const r of [1, 2, 3]) {
+    svg.append(make("text", {x: x(r), y: H - 10,
+      "text-anchor": r === 1 ? "start" : r === 3 ? "end" : "middle"},
+    (narrow ? "round " : "after round ") + r));
+  }
+  for (const s of SERIES) {
+    const points = data.chart[s.key];
+    const up = points.map(([e, sd], i) => `${x(i + 1)},${y(e + 3 * sd)}`);
+    const down = points.map(([e, sd], i) => `${x(i + 1)},${y(e - 3 * sd)}`).reverse();
+    svg.append(make("path", {d: `M${up.join("L")}L${down.join("L")}Z`, fill: s.color,
+      "fill-opacity": 0.12}));
+    svg.append(make("path", {d: "M" + points.map(([e], i) => `${x(i + 1)},${y(e)}`).join("L"),
+      fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round",
+      "stroke-linecap": "round"}));
+    points.forEach(([e], i) => svg.append(make("circle", {cx: x(i + 1), cy: y(e), r: 5,
+      fill: s.color, stroke: "#ffffff", "stroke-width": 2})));
+    const last = points[2];
+    const end = Math.abs(last[0]) > 3 * last[1]
+      ? `${signed(last[0], 2)}, ${(Math.abs(last[0]) / last[1]).toFixed(0)} sd off`
+      : signed(last[0], 2);
+    if (narrow) {
+      svg.append(make("text", {x: x(3), y: y(last[0]) - 11, "text-anchor": "end"}, end));
+    } else {
+      svg.append(make("text", {x: x(3) + 14, y: y(last[0]) - 1, class: "name"}, s.name));
+      svg.append(make("text", {x: x(3) + 14, y: y(last[0]) + 15}, end));
+    }
+    const key = make("i");
+    key.style.borderColor = s.color;
+    $("legend").append(make("span", {}, key, s.name));
+  }
+  const hair = make("line", {y1: top, y2: H - bottom, stroke: "#111111", "stroke-width": 1,
+    visibility: "hidden"});
+  svg.append(hair);
+  const step = (W - left - right) / 2;
+  for (const r of [1, 2, 3]) {
+    const from = Math.max(0, x(r) - step / 2), to = Math.min(W, x(r) + step / 2);
+    const hit = make("rect", {class: "hit", x: from, y: 0, width: to - from, height: H - bottom,
+      tabindex: 0, role: "img", "aria-label": "after round " + r + ": " + SERIES.map((s) => {
+        const [e, sd] = data.chart[s.key][r - 1];
+        return `${s.name} ${signed(e, 2)}, sd ${sd.toFixed(3)}`;
+      }).join("; ")});
+    const show = () => {
+      hair.setAttribute("x1", x(r)); hair.setAttribute("x2", x(r));
+      hair.setAttribute("visibility", "visible");
+      const box = svg.getBoundingClientRect();
+      showTip([["After round " + r, ""]].concat(SERIES.map((s) => {
+        const [e, sd] = data.chart[s.key][r - 1];
+        return [`${signed(e, 2)} +/- ${sd.toFixed(3)}`, s.name, s.color];
+      })), box.left + x(r) / W * box.width, box.top + box.height * 0.35);
+    };
+    const hide = () => { hair.setAttribute("visibility", "hidden"); hideTip(); };
+    hit.addEventListener("pointermove", show);
+    hit.addEventListener("pointerleave", hide);
+    hit.addEventListener("focus", show);
+    hit.addEventListener("blur", hide);
+    svg.append(hit);
+  }
+  $("chart").append(svg);
+
+  const body = [];
+  for (const s of SERIES) {
+    data.chart[s.key].forEach(([e, sd], i) => body.push([s.name, String(i + 1), signed(e, 3),
+      sd.toFixed(3), (Math.abs(e) / sd).toFixed(1)]));
+  }
+  $("charttable").append(table(["Guard", "After round", "Error", "Model's sd", "Error / sd"],
+    body.map((row) => row.map((text) => [text]))));
+}
+
+function table(head, rows) {
+  const t = make("table", {class: "t"});
+  t.append(make("thead", {}, make("tr", {}, ...head.map((h) => make("th", {}, h)))));
+  t.append(make("tbody", {}, ...rows.map((row) => make("tr", {}, ...row.map(([text, cls]) =>
+    make("td", cls ? {class: cls} : {}, text))))));
+  return t;
+}
+
+// -- plate maps ------------------------------------------------------------------------------
+
+const ROWS = "ABCDEFGHIJKLMNOP";
+function mix(from, to, share) {
+  const part = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return "rgb(" + [0, 1, 2].map((i) =>
+    Math.round(part(from, i) + (part(to, i) - part(from, i)) * share)).join(",") + ")";
+}
+const MOST = 25;
+const offColor = (v) => mix("#f0efec", v < 0 ? "#184f95" : "#b3312f",
+  Math.min(1, Math.abs(v) / MOST));
+const effectColor = (v) => mix("#eef4fc", "#0d366b", Math.min(1, Math.max(0, v / 100)));
+
+function plateMap(map) {
+  const dye = map.kind === "dye", size = 20, left = 40, top = 18;
+  const svg = make("svg", {viewBox: `0 0 ${left + 24 * size} ${top + 16 * size}`, role: "img",
+    "aria-label": dye ? "Plate map. The numbers are in the table below."
+      : "Plate map of the effect in each well, from 0 to 100%."});
+  for (const c of [1, 6, 12, 18, 24]) {
+    svg.append(make("text", {x: left + (c - 0.5) * size, y: 12, "text-anchor": "middle"},
+      String(c)));
+  }
+  for (let e = 1; e <= 8; e++) {
+    svg.append(make("text", {x: left - 9, y: top + (2 * e - 1) * size + 4,
+      "text-anchor": "end"}, String(e)));
+  }
+  const side = (dye ? map.element : "core") + "s 1 to 8";
+  svg.append(make("text", {x: 9, y: top + 8 * size, "text-anchor": "middle",
+    transform: `rotate(-90 9 ${top + 8 * size})`}, side[0].toUpperCase() + side.slice(1)));
+  map.wells.forEach((value, i) => {
+    const row = Math.floor(i / 24), column = i % 24, name = ROWS[row] + (column + 1);
+    const cell = make("rect", {x: left + column * size + 1, y: top + row * size + 1,
+      width: size - 2, height: size - 2, class: value === null ? "well hand" : "well"});
+    if (value !== null) cell.setAttribute("fill", dye ? offColor(value) : effectColor(value));
+    const part = dye ? map.element : "core", number = Math.floor(row / 2) + 1;
+    const what = value === null ? ["by hand", name]
+      : dye ? [signed(value, 1) + "%", `${name}, ${part} ${number}`]
+        : [value + "% effect", `${name}, ${part} ${number}`];
+    cell.addEventListener("pointermove", (event) => {
+      cell.classList.add("on");
+      showTip([what], event.clientX, event.clientY);
+    });
+    cell.addEventListener("pointerleave", () => { cell.classList.remove("on"); hideTip(); });
+    svg.append(cell);
+  });
+  const scale = make("div", {class: "scale"});
+  const bar = make("i");
+  if (dye) {
+    bar.style.background = "linear-gradient(90deg,#184f95,#f0efec,#b3312f)";
+    scale.append("-25% or less", bar, "+25% or more",
+      make("span", {}, make("u"), " pipetted by hand"));
+  } else {
+    bar.style.background = "linear-gradient(90deg,#eef4fc,#0d366b)";
+    scale.append("no effect", bar, "full effect");
+  }
+  return make("div", {class: "map"}, svg, scale);
+}
+
+function drawPlate(map, why) {
+  const box = $("plate");
+  box.replaceChildren();
+  if (!map) {
+    box.append(make("h4", {}, "Plate"), make("p", {class: "none"}, why));
+    return;
+  }
+  if (map.kind === "dye") {
+    box.append(make("h4", {}, `${map.handler}: how far each well is from its volume`),
+      plateMap(map));
+    const head = [map.element].concat(map.volumes.map((v) => `${v} uL`));
+    const rows = map.rows.map((r) => [r.ok ? [String(r.element)] : [`${r.element}: outside`, "out"]]
+      .concat(r.cells.map(([e, cv, ok]) =>
+        [`${signed(e, 0)}%, CV ${cv.toFixed(0)}%`, ok ? "" : "out"])));
+    rows.push([["limit"]].concat(map.limits.map(([e, cv]) => [`+/-${e}%, CV ${cv}%`])));
+    const numbers = table(head, rows);
+    numbers.classList.add("plain");
+    box.append(map.rows.length ? make("div", {class: "tablebox"}, numbers)
+      : make("p", {class: "none"}, "The check stopped before it judged the handler."));
+  } else {
+    box.append(make("h4", {}, "Effect in each well"), plateMap(map));
+    box.append(make("h4", {}, "What the model has learned so far, in pEC50"));
+    box.append(make("p", {class: "small"}, "Each core compared with the average core, +/- the " +
+      "model's sd."));
+    box.append(make("div", {class: "tablebox"}, table(["Core", "Learned", "Really"],
+      map.cores.map(([e, sd], i) => [[String(i + 1)], [`${signed(e, 2)} +/- ${sd.toFixed(2)}`],
+        [signed(data.cores[i], 2)]]))));
+  }
+}
+
+// -- the recorded run ------------------------------------------------------------------------
+
+let at = 0;
+const buttons = data.requests.map((r, i) => {
+  const b = make("button", {class: "t", type: "button"},
+    make("span", {class: "n"}, String(i + 1)), r.request);
+  b.addEventListener("click", () => choose(i));
+  $("requests").append(make("li", {}, b));
+  return b;
+});
+
+function choose(i) {
+  at = Math.max(0, Math.min(data.requests.length - 1, i));
+  const r = data.requests[at];
+  buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === at)));
+  $("pos").textContent = `${at + 1} of ${data.requests.length}`;
+  $("back").disabled = at === 0;
+  $("next").disabled = at === data.requests.length - 1;
+  $("answer").textContent = r.answer;
+  $("steps").replaceChildren();
+  if (!r.steps.length) {
+    $("steps").append(make("li", {}, make("span", {}, "Nothing. This request moved nothing.")));
+  }
+  for (const s of r.steps) {
+    const li = make("li", {}, make("b", {}, s.step), " ", make("span", {},
+      `${s.said} (${s.by}${s.sent
+        ? `, ${s.sent.toLocaleString("en-US")} message${s.sent === 1 ? "" : "s"} sent` : ""})`));
+    if (s.wire) li.append(make("br"), make("code", {}, s.wire));
+    $("steps").append(li);
+  }
+  $("steps").parentElement.scrollTop = 0;
+  drawPlate(r.map, r.no_map);
+}
+$("back").addEventListener("click", () => choose(at - 1));
+$("next").addEventListener("click", () => choose(at + 1));
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest(".tablebox")) return;
+  if (event.key === "ArrowRight") choose(at + 1);
+  else if (event.key === "ArrowLeft") choose(at - 1);
+});
+$("truth").textContent = `What was really wrong: ${data.truth}. "Confirmed" means that a ` +
+  `simulated instrument's answer was read. "Witnessed" means that the simulated person says ` +
+  `so. The arm always uses the same position: the track moves it to each instrument.`;
+
+drawChart();
+choose(0);
+
+</script>
+</body>
+</html>

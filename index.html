@@ -79,6 +79,7 @@ Built against the public PyLabRobot source at commit
 <p class="small">TODO_1, TODO_2 and so on are placeholders used on purpose: each marks a payload not yet
 decoded or a fact about the real instrument not yet known.</p>
 <p class="small"><a href="replay.html">Watch each station run in simulation</a></p>
+<p class="small"><a href="loop.html">Watch a scripted agent run a simulated lab in a loop</a></p>
 <p class="small"><button class="plain" id="openall" type="button">Open every detail</button></p>
 </header>
 
@@ -609,7 +610,7 @@ stations with a lost reply and with an instrument error.</p>
 <section class="station" id="run">
 <p class="eyebrow">Run it yourself</p>
 <h2>3 commands</h2>
-<div class="scroll"><pre><code>uv run pytest                          # all 79 tests
+<div class="scroll"><pre><code>uv run pytest                          # every test
 uv run python -m stations.star.drive   # 1 station, with its wire traffic
 uv run python -m harness.walk          # 1 plate through all 9</code></pre></div>
 <p class="small" style="margin-top:14px">To watch the runs step by step, open

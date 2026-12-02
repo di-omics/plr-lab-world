@@ -3,7 +3,36 @@
 How software reaches each instrument of a simulated in vitro automation hall, shown with
 PyLabRobot. 9 stations, 1 example each, simulation only.
 
-Open the pages: [how each station is reached](https://di-omics.github.io/plr-lab-world/) and [the replay](https://di-omics.github.io/plr-lab-world/replay.html).
+Open the pages: [how each station is reached](https://di-omics.github.io/plr-lab-world/), [the replay](https://di-omics.github.io/plr-lab-world/replay.html) and [the lab in the loop](https://di-omics.github.io/plr-lab-world/loop.html).
+
+## In vitro lab in the loop
+
+**[loop/](loop/README.md) closes the loop:** an agent runs a small simulated cell-assay lab over
+MCP (Model Context Protocol, how AI agents call tools) to find the strongest of 768 made-up
+compounds. Each instrument is its own MCP server, and 1 central harness,
+[loop/harness.py](loop/harness.py), holds the rules. Each liquid handler has to pass a Rhodamine B
+dye check before it touches cells, and again before the results count.
+
+The agent here is a fixed script, and no language model made these results. The loop reuses the
+simulators of 6 of the 9 stations below.
+
+- **Why it matters:** without the dye check, the loop can learn the pipette instead of the
+  chemistry. When 1 channel gives 40% too little, the replicates, Z-prime and the plate's other
+  controls all look fine. But the model, a small statistical one and not a language model, misjudged
+  at least 1 family of compounds in 100 of 100 simulated runs, and more rounds only made it more
+  certain. With the check it was 6 of 100, about the same as when nothing is wrong (6 to 7).
+- **How much it changes:** that channel makes its family look about 1.5 times too weak (0.18 pEC50).
+  On average, the final pick is about as strong either way. But in the 15 runs where the channel
+  serves the family of the strongest compound, the pick stayed in that family in 1 run without the
+  check, and in 14 with it.
+- **What the check does:** it looks at the plate, then the reader, then the handler, and stops at
+  the first one that fails. That order avoids most cases where a reader fault gets a good channel
+  "corrected", but [not all of them](loop/README.md#what-it-cannot-see). It only reads dye, so it
+  cannot see a reader that is wrong only when it reads cells.
+- **Try it:** `uv run python -m loop.run` runs the whole loop, with 2 faults to find. You can also
+  put Claude Code in charge, or use the dye check on a real plate (none has been judged yet).
+
+## The stations
 
 For every station the question is the same: is the instrument already decoded?
 
@@ -15,6 +44,10 @@ For every station the question is the same: is the instrument already decoded?
 
 ## Run it
 
+You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/) on macOS or Linux, or on
+Windows with WSL.
+
+    git clone https://github.com/di-omics/plr-lab-world && cd plr-lab-world
     uv run pytest                          # every test
     uv run python -m stations.star.drive   # 1 station, with its wire traffic
     uv run python -m harness.walk          # 1 plate through all 9, then a lost reply at the reader
@@ -41,6 +74,8 @@ it. The format is in `traces/README.md`, so another viewer can play the same run
     harness/walk.py              the same call at every station, 1 run record
     harness/trace.py             records each run step by step, with the simulated state
     traces/<key>.<case>.json     the recordings: 9 stations x 3 cases
+    loop/                        the lab in the loop: servers, harness, dye check, study
+    loop.html                    1 recorded run of the loop, step by step (opens offline)
     build_page.py                cuts the code, runs it, counts the tests, writes the page
     build_replay.py              puts the recordings and replay_src/ into 1 page
     index.html                   how each station is reached (opens offline)
@@ -56,4 +91,7 @@ Station keys, in walk order: culture, seed, star, inc, rail, xarm, hotel, reader
 - `TODO_n` is a placeholder used on purpose: a payload not yet decoded, or a fact about the real
   instrument not yet known.
 - A replay is a recording of a simulation, not a video of a machine.
-- Pinned to PyLabRobot commit 182f92e (23 Nov 2026) and plr-reverse-engineer 264ca78.
+- The loop's faults, noise, limits and biology are made up too. [Its README](loop/README.md) lists
+  what its dye check cannot see.
+- Pinned to PyLabRobot commit 182f92e (23 Nov 2026), plr-reverse-engineer 264ca78 and
+  autonomous-lab 6d29d6d. The MCP SDK is version 2.3 or a later 2.x.

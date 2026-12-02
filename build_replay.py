@@ -107,6 +107,7 @@ def body(data: dict, fixtures: bool) -> str:
 <p class="small">Each run is a recording of a simulation. Where a driver exists, the frames shown
 are the ones it wrote. Nothing here ran on a physical instrument.</p>
 <p class="small"><a href="index.html">How each station is reached</a></p>
+<p class="small"><a href="loop.html">Watch a scripted agent run a simulated lab in a loop</a></p>
 {note}</header>
 
 <div class="pick">

@@ -1,0 +1,60 @@
+/* Loop page. Builds on replay.css: pure white, type first. Color only carries data. */
+:root{color-scheme:light;--without:#eb6834;--with:#2a78d6;--low:#184f95;--high:#b3312f;
+--none:#f0efec;--effect:#0d366b}
+section{padding-top:72px}
+.lede{font-size:21px;line-height:1.4;max-width:34em}
+h3{font-weight:200;font-size:clamp(26px,4.4vw,38px);line-height:1.1;letter-spacing:-0.015em;
+margin:0 0 14px;text-wrap:balance}
+h4{font-weight:400;font-size:12px;letter-spacing:0.09em;text-transform:uppercase;
+color:var(--soft);margin:0 0 8px}
+.soft{color:var(--soft)}
+.counts{display:flex;flex-wrap:wrap;gap:14px 40px;list-style:none;margin:30px 0 0;padding:0}
+.counts b{display:block;font-weight:200;font-size:34px;line-height:1.1;letter-spacing:-0.02em}
+.counts span{font-size:14px;color:var(--soft)}
+figure{margin:26px 0 0;max-width:760px}
+figcaption{font-size:15px;margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:0 0 6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;
+margin-right:7px}
+.chart svg{width:100%;overflow:visible}
+.chart text,.map text{font-family:var(--sans);fill:var(--soft);font-size:12px}
+.chart text.name{fill:var(--ink);font-size:13px}
+.chart .hit{fill:transparent;outline:none}
+.chart .hit:focus-visible{stroke:var(--ink);stroke-width:1.5}
+details{margin-top:14px;font-size:14px}
+summary{cursor:pointer;color:var(--soft)}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.requests{list-style:none;margin:24px 0 0;padding:0;columns:2;column-gap:40px}
+.requests li{break-inside:avoid;margin:0 0 5px}
+.requests button{text-align:left;line-height:1.35}
+.answer{font-size:21px;font-weight:300;line-height:1.35;margin:26px 0 0;max-width:40em}
+.wire{max-height:520px}
+.wire ol{width:auto}
+.wire li,.wire li:last-child{display:block;color:var(--ink);padding:0 0 9px}
+.wire li b{font-weight:500;font-size:13.5px}
+.wire li span{font-size:13px;color:var(--soft)}
+.wire li code{font-size:11px;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;
+font-family:var(--mono)}
+.map svg{width:100%}
+.map rect.well{stroke:none}
+.map rect.hand{fill:#ffffff;stroke:var(--light)}
+.map rect.on{stroke:var(--ink);stroke-width:1.5}
+.scale{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--soft);margin:8px 0 18px;
+flex-wrap:wrap}
+.scale i{display:inline-block;width:140px;height:9px}
+.scale u{display:inline-block;width:9px;height:9px;border:1px solid var(--light);
+text-decoration:none;margin:0 5px 0 12px}
+.scale span{white-space:nowrap}
+table.t.plain th{text-transform:none;letter-spacing:0;font-size:12px}
+#truth{margin-top:34px}
+table.t.wide td{white-space:normal}
+table.t td.num{white-space:nowrap}
+table.t td.low,table.t td.out{font-weight:600}
+.tablebox + p{margin-top:22px}
+.wiring{background:var(--wash);padding:18px 20px;margin:14px 0 20px;font-family:var(--mono);
+font-size:12.5px;line-height:1.6;font-weight:400;overflow-x:auto}
+.tip{position:fixed;z-index:5;pointer-events:none;background:#ffffff;border:1px solid var(--ink);
+padding:7px 10px;font-size:13px;line-height:1.4;max-width:240px}
+.tip b{font-weight:500}
+.tip i{display:inline-block;width:12px;border-top:2px solid;vertical-align:middle;margin-right:6px}
+@media (max-width:760px){.requests{columns:1}.stage{grid-template-columns:minmax(0,1fr)}}

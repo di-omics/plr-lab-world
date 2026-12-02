@@ -12,6 +12,8 @@ jobs:
         run: uv run pytest
       - name: Harness walk
         run: uv run python -m harness.walk
+      - name: The loop through every layer, with 2 faults to find
+        run: uv run python -m loop.run --scenario first_day
       - name: ASCII only
         run: |
           if git ls-files -z | xargs -0 grep -nIP '[^\x00-\x7F]'; then exit 1; fi

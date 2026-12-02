@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In vitro lab in the loop</title>
+<meta name="description" content="A scripted agent runs a simulated cell lab over MCP, and each liquid handler has to pass a Rhodamine B dye check before and after it touches cells.">
+<style>
+{{BASE_CSS}}
+{{CSS}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow">Lab World <span>/</span> in vitro lab in the loop <span>/</span> Di Hu</p>
+<h1>In vitro lab in the loop</h1>
+<p class="lede">An agent runs a small simulated cell lab over MCP, the protocol AI agents use to
+call tools. A liquid handler touches no cells until it has passed a Rhodamine B dye check, and
+the results count only if it passes again afterwards.</p>
+<p><b>Everything is simulated.</b> No instrument, dye or cell was used. The compounds, their
+strengths, the cell assay, and every fault, limit and noise level are made up. The drivers are
+published PyLabRobot code, except for 2 unverified classes written in this repository: the plate
+reader's, whose commands are placeholders, and the track's. They all talk to simulated
+instruments.</p>
+<p><b>The agent here is a fixed script.</b> No language model made these results, but you can put
+one in its place.</p>
+
+<section>
+<h2>The lab</h2>
+<h3>Find the strongest compound</h3>
+<p>The made-up library has 768 compounds: 8 cores, each with 96 side groups. A core is the part
+that a family of compounds shares. 1 round makes 10 side groups on all 8 cores. The EL406
+dispenses cells into a 384-well plate. After 16 hours in the LiCONiC incubator, the STARlet
+(STAR in the tables) adds the
+80 compounds at 1 dose, 100 nM, with 4 wells each. 1 hour later, the reader measures how strongly
+the cells answer.</p>
+<p>Each plate also has 2 controls: the vehicle, which is the liquid without a compound, and a
+reference compound that gives the full effect. A small statistical model, not a language model,
+works out how much each core and side group adds to a compound's strength. Then it picks the next
+10 side groups. After 3 rounds that count, the agent nominates 1 compound.</p>
+<p>Strength is given as pEC50. 1 unit more is 10 times stronger, and 0.18 more is about 1.5
+times.</p>
+</section>
+
+<section>
+<h2>Why check</h2>
+<h3>Without the dye check, the loop learns the pipette</h3>
+<p>Each core sits in 1 row of the source plate, so 1 pipetting channel serves every compound on
+it. When that channel gives 40% too little, the 4 replicates agree, because they share the
+channel. The controls look fine too: the reference is strong enough to give its full effect
+anyway, and the vehicle has no effect at any volume. The model decides that the core is weak,
+and each round makes it more certain. Its noise is fixed, so its certainty depends on how many
+results it has, not on what they say.</p>
+<figure>
+<figcaption>How wrong the model is about that core, in pEC50 <span class="soft">(0 is
+the truth; bands are 3 of the model's own standard deviations, sd; average of 100 simulated
+runs)</span></figcaption>
+<div class="legend" id="legend"></div>
+<div class="chart" id="chart"></div>
+<details><summary>The same numbers as a table</summary><div class="tablebox" id="charttable"></div></details>
+</figure>
+</section>
+
+<section>
+<h2>The dye check</h2>
+<h3>The plate, then the reader, then the handler</h3>
+<p>A well that gets less dye absorbs less light. Each check takes 1 plate with 384 wells. A
+person pipettes 48 of them, in columns 1, 12 and 24, and the handler fills the rest at 3 volumes.
+The EL406 also adds the same amount of diluent to every well, on both handlers' plates. So it has
+to pass first: if a tube is nearly blocked, its rows read low, and a good STARlet channel would
+get the blame. The reader reads the plate, then reads it again after half a turn. The check asks 3
+questions and stops at the first that fails:</p>
+<ol>
+<li><b>Can this plate be read at all?</b> The 2 reads have to agree, and so do the hand-pipetted
+blanks (wells without dye), standards (known amounts of dye) and dye stocks.</li>
+<li><b>Is it the reader?</b> A handler's error turns with the plate, and a reader's stays where it
+is. Some reader errors look the same after half a turn. So the check also looks for 2 patterns
+that the dye from 1 bad channel or tube cannot make: 1 across the hand-pipetted wells, where the
+handler put no dye, and a column where at least 6 of the 8 are off together. Then the plate is
+made again.</li>
+<li><b>Is it the handler?</b> The check looks at every channel or tube, at every volume.</li>
+</ol>
+<p>A check ends in 1 of 4 verdicts. <b>Pass:</b> the handler may be used. <b>Needs correction:</b>
+the error is steady, so the harness can ask for a different volume. <b>Needs a person:</b>
+something has to be serviced. <b>Repeat the plate:</b> the plate cannot be trusted. After a
+correction or a service, the handler has to pass a new check.</p>
+</section>
+
+<section>
+<h2>1 recorded run</h2>
+<h3>2 faults to find</h3>
+<p>This run went through every layer: scripted agent, MCP, harness, MCP, 6 instrument servers,
+drivers, simulated instruments. The harness is the program between the agent and the
+instruments, and it holds the rules. The agent was not told what was wrong. Pick a request, or use
+the arrow keys.</p>
+<ul class="counts" id="counts"></ul>
+<ol class="requests" id="requests"></ol>
+<div class="controls">
+<button class="c" id="back" type="button">Back</button>
+<button class="c" id="next" type="button">Next</button>
+<span class="pos" id="pos" aria-live="polite"></span>
+</div>
+<p class="answer" id="answer"></p>
+<div class="stage">
+<div>
+<h4>What the harness sent</h4>
+<div class="wire" tabindex="0" aria-label="Instrument steps"><ol id="steps"></ol></div>
+</div>
+<div class="inst" id="plate"></div>
+</div>
+<p class="small" id="truth"></p>
+</section>
+
+<section>
+<h2>Which check blames the right thing</h2>
+<h3>How often the call is right</h3>
+<p>The call is right when the handler is blamed if it is at fault, and not blamed if it is not.
+Where the handler is fine, a right call does not mean that the fault was found. The last column
+shows what this check said. Each number is out of 200 simulated plates, and calls that are wrong
+more often than right are in bold.</p>
+<p>All 3 checks use the same limits, but the first 2 use only the first read, and only the
+volume the assay uses: 2 uL for the STAR and 30 uL for the EL406. <b>CV and median</b> looks at
+the spread of all wells (CV), and compares each channel or tube with the middle one. <b>1
+volume</b> compares each channel or tube with hand-pipetted wells of the same dye.</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>Handler</th><th>What is wrong</th><th>CV and median</th><th>1 volume</th><th>This check</th><th>What this check said</th></tr></thead>
+<tbody>
+{{CHECKS}}
+</tbody></table></div>
+<p>The 1-volume check finds the handler's faults about as well. The dye check adds 2 things: it
+does not blame the handler for these reader faults, and its 3 volumes show which volumes to ask
+for instead.</p>
+<p class="small"><b>The check has blind spots too.</b> It reads dye, so it cannot see a reader
+that is wrong only when it reads cells. A real reader can use different optics for the 2. The
+hand-pipetted wells set the scale. If the hand pipette is 2% off or more, good handlers can get
+corrected, and a bad one that is off by about as much can pass. Check the pipette by weight. A dye
+stock that was diluted wrongly, or a source plate that does not hold the same dye, makes good
+channels look bad. A reader error that looks the same after half a turn can also be missed or
+blamed on the handler: a small one, above all in the middle of the plate, and between the
+hand-pipetted columns even a large one, if it covers only a part of each column. 1 bubble is
+enough to send a good channel for service. And dye in a watery diluent says nothing about DMSO
+(the usual solvent for compounds), or about cells that settle.
+<a href="https://github.com/di-omics/plr-lab-world/tree/main/loop#what-it-cannot-see">The longer
+list</a></p>
+</section>
+
+<section>
+<h2>What it changes</h2>
+<h3>Runs that misjudged at least 1 core</h3>
+<p>Each cell shows how many simulated runs misjudged a core, out of those that gave an answer. The
+number in brackets is the largest error of a core in pEC50, averaged over those runs. Misjudged
+means more than 3 of the model's own sd from the truth. There are 100 runs per cell. "No answer"
+means that every run used up its 6 assay plates.</p>
+<p>Every run keeps only plates with a Z-prime of at least 0.5. Z-prime says how well a plate
+separates the full effect from none. <b>Controls</b> also compares the control wells of each row
+pair with the middle row pair's. <b>Dye check</b> is all the rules.</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>What is wrong</th><th>Z-prime</th><th>Controls</th><th>Dye check</th><th>Plates with the check: dye + assay</th></tr></thead>
+<tbody>
+{{CAMPAIGNS}}
+</tbody></table></div>
+<p><b>The dye check does not help if the reader is wrong only when it reads cells.</b> No dye
+plate can show that. If the error is too small for the controls, it gets through.</p>
+<p>Even when nothing is wrong, some runs misjudge a core. With 8 cores and 3 sd, chance alone
+gives at most about 2 in 100. The rest is mostly that healthy channels and tubes differ a little,
+and the model does not know that.</p>
+<p><b>Size matters.</b> A channel that is 20% low moves its core by about 0.08, or 1.2 times. A
+dispenser tube that is 20% low moves it by about 0.23, or 1.7 times. The controls catch that tube,
+but the run uses up its plates without saying why. These 2 controls cannot catch a weak channel. A
+third one near its EC50, the dose with half the full effect, could catch a large loss. This plate
+does not have one.</p>
+<h3>The pick</h3>
+<p>{{NOMINEE}} So on average, the pick is about as strong with the dye check or without it. But
+when the fault sits on the core of the strongest compound, the pick often leaves that core
+without the dye check. The table covers only those runs. It shows how many still picked from that
+core, out of those that gave an answer. The first row shows the same seeds without a fault:</p>
+<div class="tablebox"><table class="t wide">
+<thead><tr><th>What is wrong</th><th>Z-prime</th><th>Controls</th><th>Dye check</th></tr></thead>
+<tbody>
+{{BEST_CORE}}
+</tbody></table></div>
+<p>With one of these faults and no dye check, what the lab believes about its chemistry is
+usually wrong, even when the pick is good. So is everything it builds on that.</p>
+</section>
+
+<section>
+<h2>How it is wired</h2>
+<div class="tablebox"><pre class="wiring">agent               the scripted agent, Claude Code, or any MCP client
+  |                 MCP, 8 tools
+harness             the rules, the run record, the holds
+  |                 MCP, 1 server per instrument
+mover  EL406  LiCONiC  STARlet  reader  person
+  |                 drivers
+simulated instruments, which check what the drivers send
+  |
+1 simulated bench   what is really in each well; the harness cannot see it</pre></div>
+<p>The reader stands in for a BMG LABTECH PHERAstar FSX. Its commands have not been decoded, so
+each one is a placeholder, written TODO_n. The person does what software cannot, such as
+connecting a bottle: no command on the wire names a liquid. Each step goes into a run record
+before it is sent and again when it is answered. The lines form a hash chain, so a change in the
+middle shows.</p>
+<p><a href="https://github.com/di-omics/plr-lab-world/tree/main/loop">Code, rules and limits</a>
+<span class="sep">/</span> <a href="index.html">How each instrument is reached</a>
+<span class="sep">/</span> <a href="replay.html">Each instrument, step by step</a></p>
+</section>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

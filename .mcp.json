@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "in-vitro-loop": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "loop.gateway"],
+      "env": { "LOOP_RUN": "${LOOP_RUN:-loop/runs/agent}" }
+    }
+  }
+}

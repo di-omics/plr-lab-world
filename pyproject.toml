@@ -7,12 +7,16 @@ authors = [{ name = "di-omics" }]
 dependencies = [
   "PyLabRobot[serial,usb,ftdi,xarm] @ git+https://github.com/PyLabRobot/pylabrobot@182f92eab9f81b1f50c43b833420642bf8b0fb02",
   "plr-re @ git+https://github.com/di-omics/plr-reverse-engineer@264ca78",
+  "autonomous-lab @ git+https://github.com/di-omics/autonomous-lab@6d29d6d",
+  "mcp>=2.3,<3",
   "pytest>=9.1",
 ]
 
 [tool.uv]
 package = false
+# autonomous-lab asks for plr-re without a commit; keep the one pinned above.
+override-dependencies = ["plr-re @ git+https://github.com/di-omics/plr-reverse-engineer@264ca78"]
 
 [tool.pytest.ini_options]
-testpaths = ["stations", "harness"]
+testpaths = ["stations", "harness", "loop"]
 addopts = "-q"

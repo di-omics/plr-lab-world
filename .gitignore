@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 harness/runs/
 .DS_Store
+loop/runs/
+/*.csv

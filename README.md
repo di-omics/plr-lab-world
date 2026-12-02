@@ -14,7 +14,8 @@ compounds. Each instrument is its own MCP server, and 1 central harness,
 dye check before it touches cells, and again before the results count.
 
 The agent here is a fixed script, and no language model made these results. The loop reuses the
-simulators of 6 of the 9 stations below.
+simulators of 6 of the 9 stations below. A run with a Claude agent in charge is in
+[loop/blind_run/](loop/blind_run/README.md), with its caveats.
 
 - **Why it matters:** without the dye check, the loop can learn the pipette instead of the
   chemistry. When 1 channel gives 40% too little, the replicates, Z-prime and the plate's other

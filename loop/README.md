@@ -10,7 +10,8 @@ code, except for 2 unverified classes written in this repository: the plate read
 are placeholders, and the track's. They all talk to simulated instruments.
 
 **The agent here is a fixed script.** No language model made these results, but you can
-[put Claude Code in its place](#put-an-agent-in-charge).
+[put Claude Code in its place](#put-an-agent-in-charge). A run with a Claude agent in charge is in
+[blind_run/](blind_run/README.md), with its caveats.
 
 **[See it run](https://di-omics.github.io/plr-lab-world/loop.html)**: 1 recorded run, step by
 step, with every plate.
@@ -503,7 +504,9 @@ LOOP_RUN=/path/to/plr-lab-world/loop/runs/agent uv --directory /path/to/plr-lab-
 
 You can also use the tools from a shell (`uv run python -m loop.call --help`). The scripted agent
 ([agent.py](agent.py)) just follows each verdict. It shows what the harness does, not how well a
-language model would decide.
+language model would decide. [blind_run/](blind_run/README.md) holds a run with a Claude agent in
+charge, made with an earlier version of this code: what it did, what it found, and what it found
+confusing.
 
 ### Check a real liquid handler
 

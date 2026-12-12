@@ -16,7 +16,7 @@ export const HERO = 20; // workcell A11: west row, second from the south end, ne
 // Camera views. Positions in metres; the hero workcell sits at x -10.3..-2.7, z 14.3..16.6.
 export const VIEWS = {
   campus: { label: 'Campus', position: [430, 300, 560], target: [0, 0, 60], fov: 36, cutaway: 'open', exposure: .64 },
-  hall: { label: 'Assay hall', position: [-11.0, 6.0, 21.95], target: [1.5, .6, -6], fov: 54, cutaway: 'interior', exposure: .72 },
+  hall: { label: 'Assay hall', position: [-11.0, 6.0, 21.95], target: [1.5, .6, -6], fov: 46, cutaway: 'interior', exposure: .72 },
   // Face across the short axis so cell supply, screening and analytics read left to right.
   overview: { label: 'Factory overview', position: [24, 110, 6], target: [0, 0, 6], fov: 27, cutaway: 'open', exposure: .72 },
   workcell: { label: 'Workcell', position: [-1.8, 3.2, 18.1], target: [-5.4, .95, 15.5], fov: 48, cutaway: 'interior', exposure: .72 },
@@ -356,15 +356,10 @@ export async function mountGigafactory(host, options = {}) {
       ['Plate hotel', hero.stations.hotel], ['Bench arm', hero.stations.arm], ['Plate reader', hero.stations.reader],
       ['Linear rail', hero.stations.rail], ['Load port', hero.stations.port]
     ],
-    hall: [
-      ['Central cell factory', new THREE.Vector3(0, 3.2, 33)], [`Assay hall · 24 workcells · IP1`, new THREE.Vector3(0, 3.0, -2)],
-      ['Stability + LC–MS', new THREE.Vector3(0, 3.0, -28)], [`${hero.name}: the followed plate`, hero.stations['liquid-handler'].clone().setY(2.6)]
-    ],
     cells: [['Dispatch to the assay halls', new THREE.Vector3(0, 1.9, 24.75)]],
     lcms: [['Stability liquid handler', new THREE.Vector3(layout.ANALYTICS.starPort.x, 2.1, -23.2)], ['LC–MS bay (8 of ~2,460 drawn)', new THREE.Vector3(0, 2.3, -30.2)]],
     campus: campus?.labels?.map(l => [l.name, l.position]) || []
   };
-  labelSets.overview = labelSets.hall;
   labelSets.follow = labelSets.workcell;
 
   // Rendering.

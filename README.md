@@ -7,6 +7,8 @@ Open the pages: [how each station is reached](https://di-omics.github.io/plr-lab
 
 [Explore the 3D peptide screening hall](https://di-omics.github.io/plr-lab-world/peptide-hall/). The browser simulation shows three parallel workcells for IP-1, cAMP, and β-arrestin.
 
+[Explore the peptide gigafactory draft](https://di-omics.github.io/plr-lab-world/peptide-gigafactory/). This separate simulation shows the 24-workcell hall, plate handoffs, and the caught-error run record. [Asset credits](peptide-gigafactory/credits.txt).
+
 ## In vitro lab in the loop
 
 **[loop/](loop/README.md) closes the loop:** an agent runs a small simulated cell-assay lab over

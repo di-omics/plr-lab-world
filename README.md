@@ -5,6 +5,8 @@ PyLabRobot. 9 stations, 1 example each, simulation only.
 
 Open the pages: [how each station is reached](https://di-omics.github.io/plr-lab-world/), [the replay](https://di-omics.github.io/plr-lab-world/replay.html) and [the lab in the loop](https://di-omics.github.io/plr-lab-world/loop.html).
 
+[Explore the 3D peptide screening hall](https://di-omics.github.io/plr-lab-world/peptide-hall/). The browser simulation shows three parallel workcells for IP-1, cAMP, and β-arrestin.
+
 ## In vitro lab in the loop
 
 **[loop/](loop/README.md) closes the loop:** an agent runs a small simulated cell-assay lab over

@@ -13,7 +13,7 @@ function sharedParts(THREE, renderer) {
   top.rotateX(-Math.PI / 2);
   top.translate(0, PLATE.height / 2 + .0004, 0);
   const wells = canvasTexture(512, 342, (g, w, h) => {
-    g.fillStyle = '#f2f3f0'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b6e0ff'; g.fillRect(0, 0, w, h);
     const cols = 24, rows = 16, padX = w * .06, padY = h * .08;
     const dx = (w - 2 * padX) / (cols - 1), dy = (h - 2 * padY) / (rows - 1), r = Math.min(dx, dy) * .38;
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
@@ -35,7 +35,7 @@ function sharedParts(THREE, renderer) {
   }, renderer);
   shared = {
     body, top, label,
-    bodyMaterial: new THREE.MeshStandardMaterial({ color: lin(0xf1f2ef), roughness: .42, metalness: 0, envMapIntensity: .45 }),
+    bodyMaterial: new THREE.MeshStandardMaterial({ color: lin(0x548fc4), roughness: .42, metalness: 0, envMapIntensity: .45 }),
     topMaterial: new THREE.MeshStandardMaterial({ map: wells, roughness: .38, metalness: 0, envMapIntensity: .45 }),
     labelMaterial: new THREE.MeshStandardMaterial({ map: code, roughness: .6, metalness: 0, envMapIntensity: .3 })
   };

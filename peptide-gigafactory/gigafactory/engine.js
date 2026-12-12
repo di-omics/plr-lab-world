@@ -3,12 +3,12 @@
 //   const factory = await mountGigafactory(element, { view: 'hall' });
 //   factory.setView('workcell'); factory.setFaultDemo(true); factory.renderAt(12.5);
 //   window.filmFrame(t)  renders the pull-back shot at film time t (seconds), UI hidden.
-import { loadHallKit, fetchJsonMaybeGzip } from '../photo/kit.js';
+import { loadHallKit, fetchJsonMaybeGzip } from '../photo/kit.js?v=hall2';
 import { configureRenderer, loadStudioEnvironment } from '../photo/look.js';
 import * as layout from './layout.js';
-import * as common from './common.js';
-import { createPlates } from './plates.js';
-import * as fleetPlan from './fleet.js';
+import * as common from './common.js?v=hall2';
+import { createPlates } from './plates.js?v=hall2';
+import * as fleetPlan from './fleet.js?v=hall2';
 import { buildStory, faultStatus, PLATE_ID, CELL_PLATE_ID, ROBOT_ID, HANDSHAKE } from './story.js';
 
 export const HERO = 20; // workcell A11: west row, second from the south end, near the viewing walkway
@@ -16,7 +16,7 @@ export const HERO = 20; // workcell A11: west row, second from the south end, ne
 // Camera views. Positions in metres; the hero workcell sits at x -10.3..-2.7, z 14.3..16.6.
 export const VIEWS = {
   campus: { label: 'Campus', position: [430, 300, 560], target: [0, 0, 60], fov: 36, cutaway: 'open', exposure: .64 },
-  hall: { label: 'Assay hall', position: [-11.0, 6.0, 21.95], target: [1.5, .6, -6], fov: 46, cutaway: 'interior', exposure: .72 },
+  hall: { label: 'Assay hall', position: [-11.0, 6.0, 21.95], target: [1.5, .6, -6], fov: 54, cutaway: 'interior', exposure: .72 },
   // Face across the short axis so cell supply, screening and analytics read left to right.
   overview: { label: 'Factory overview', position: [24, 110, 6], target: [0, 0, 6], fov: 27, cutaway: 'open', exposure: .72 },
   workcell: { label: 'Workcell', position: [-1.8, 3.2, 18.1], target: [-5.4, .95, 15.5], fov: 48, cutaway: 'interior', exposure: .72 },
@@ -52,7 +52,7 @@ export async function mountGigafactory(host, options = {}) {
   progress('Loading instruments');
   // The page may point at other copies of the assets (the shared link serves unpacked JSON).
   const assets = {
-    kit: new URL('hall/hall-geometry.json.gz', base),
+    kit: new URL('hall/hall-geometry.json', base), 
     motion: new URL('hall/hall-motion.json.gz', base),
     environment: new URL('photo/studio-128x64.rgbe', base),
     ...options.assets
@@ -70,7 +70,7 @@ export async function mountGigafactory(host, options = {}) {
   const ctx = { THREE, renderer, kit, layout, common, scene, motion, quality };
 
   progress('Building the assay hall');
-  const cells = await (await import('./workcells.js')).build(ctx, { hero: HERO, readout: 'IP1' });
+  const cells = await (await import('./workcells.js?v=hall2')).build(ctx, { hero: HERO, readout: 'IP1' });
   scene.add(cells.group);
   const status = { modules: { workcells: 'ok' } };
   // Views that frame the hero workcell are placed relative to it, so they follow the layout.
@@ -79,7 +79,7 @@ export async function mountGigafactory(host, options = {}) {
   MOVES.pullback.keys[0].target = heroPoint(0, 1.0, .1);
   async function optional(name, opts) {
     try {
-      const module = await import(`./${name}.js`);
+      const module = await import(`./${name}.js?v=hall2`);
       const built = await module.build(ctx, opts);
       if (!built?.group) throw new Error('no group returned');
       scene.add(built.group);
@@ -115,11 +115,11 @@ export async function mountGigafactory(host, options = {}) {
   });
 
   // Lighting: studio environment for reflections and fill, a soft sky dome, and a high sun.
-  const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa3aaa6, .42);
+  const hemisphere = new THREE.HemisphereLight(0xffffff, 0xc4d5e1, .61);
   scene.add(hemisphere);
-  const sun = new THREE.DirectionalLight(0xfff4e6, 3.1);
+  const sun = new THREE.DirectionalLight(0xfffbf5, 2.55);
   const sunTarget = new THREE.Vector3(0, 0, 6);
-  sun.position.copy(sunTarget).add(new THREE.Vector3(-14, 72, 11));   // high, like daylight through the roof
+  sun.position.copy(sunTarget).add(new THREE.Vector3(-23, 68, 13));   // high, like daylight through the roof
   sun.target.position.copy(sunTarget);
   sun.castShadow = true;
   sun.shadow.mapSize.set(quality === 'high' ? 4096 : 2048, quality === 'high' ? 4096 : 2048);
@@ -207,7 +207,7 @@ export async function mountGigafactory(host, options = {}) {
   // Per-frame scene update. Everything is a function of t.
   const robotStates = [];
   function update(t) {
-    cells.update(t);
+
     // Hero workcell overrides: collected plate leaves with the robot; caught errors show on the stack light.
     const cycleTime = heroCycleTime(t);
     cells.setOverride(HERO, {
@@ -225,6 +225,7 @@ export async function mountGigafactory(host, options = {}) {
       } else robotStates[i] = fleetPlan.missionState(mission, t);
     });
     parked.forEach((p, k) => { robotStates[missions.length + k] = { x: p.x, z: p.z, heading: p.heading, status: 'charging' }; });
+    cells.update(t);
     applyRobots(t);
     cellFactory?.update?.(t, camera);
     analytics?.update?.(t, camera);
@@ -245,7 +246,8 @@ export async function mountGigafactory(host, options = {}) {
         mobile.setPose(i, {
           x: s.x, z: s.z, heading: s.heading, lift: m?.lift ?? .4,
           right: m?.right ?? null, left: m?.left ?? null, grip: m?.grip ?? { right: 0, left: 0 },
-          cassette: [carrying > 0, carrying > 1, false, false], reservoir: i < 3, status: s.status === 'charging' ? 'idle' : s.status
+          head: m?.head, scan: m?.scan,
+          cassette: [carrying > 0 && !(m?.plate?.holder==='left'||m?.plate?.holder==='right'), carrying > 1, false, false], reservoir: i < 3, status: s.status === 'charging' ? 'idle' : s.status
         });
         const holder = m?.plate?.holder;
         if (act && (holder === 'right' || holder === 'left') && mobile.tcp) show(mobile.tcp(i, holder));
@@ -310,12 +312,12 @@ export async function mountGigafactory(host, options = {}) {
       else if (s.local >= accept.t0 && s.local < accept.t1 + 1.2) open = 1 - Math.min(1, (s.local - accept.t0) / 1.6);
       lc.drawer(open);
       const release = place.t0 + fleetPlan.GRASP.placeRight * (place.t1 - place.t0);
-      if (s.local >= release && open > .15 && lc.port) show(portMatrix(lc.port, 0, 0));
+      if (s.local >= release && open > .15 && lc.port) show(portMatrix(lc.port.clone().add(new THREE.Vector3(.145,0,0)), 0, 0));
     }
     const pick = tagTime(mission, 'star-pick');
     const grasp = pick.t0 + fleetPlan.GRASP.pickRight * (pick.t1 - pick.t0);
     const starPort = analytics?.star?.port || new THREE.Vector3(layout.ANALYTICS.starPort.x, layout.HALL.nestHeight + .0072, layout.ANALYTICS.starPort.z);
-    if (s.local < grasp || s.local > mission.period - 4) show(portMatrix(starPort));
+    if (s.local < grasp || s.local > mission.period - 4) show(portMatrix(starPort.clone().add(new THREE.Vector3(.145,0,0))));
     if (analytics?.setPortState) {
       analytics.setPortState('star', s.local < grasp ? 'ready' : 'idle');
       analytics.setPortState('lcms-' + mission.lcmsIndex, s.local >= drawerWait.t0 && s.local < accept.t1 ? (s.local >= accept.t0 ? 'acknowledged' : 'reserved') : 'idle');
@@ -350,17 +352,7 @@ export async function mountGigafactory(host, options = {}) {
 
   // Labels for the UI (world anchors; the page projects them).
   const hero = cells.anchors[HERO];
-  const labelSets = {
-    workcell: [
-      ['Cell seeder', hero.stations.seeder], ['Incubator', hero.stations.incubator], ['Liquid handler', hero.stations['liquid-handler']],
-      ['Plate hotel', hero.stations.hotel], ['Bench arm', hero.stations.arm], ['Plate reader', hero.stations.reader],
-      ['Linear rail', hero.stations.rail], ['Load port', hero.stations.port]
-    ],
-    cells: [['Dispatch to the assay halls', new THREE.Vector3(0, 1.9, 24.75)]],
-    lcms: [['Stability liquid handler', new THREE.Vector3(layout.ANALYTICS.starPort.x, 2.1, -23.2)], ['LC–MS bay (8 of ~2,460 drawn)', new THREE.Vector3(0, 2.3, -30.2)]],
-    campus: campus?.labels?.map(l => [l.name, l.position]) || []
-  };
-  labelSets.follow = labelSets.workcell;
+  const labelSets = {};
 
   // Rendering.
   const listeners = new Set();
@@ -378,6 +370,7 @@ export async function mountGigafactory(host, options = {}) {
     if (VIEWS[view].follow) { const pose = followPose(t, new THREE.Vector3(), new THREE.Vector3()); rig.setFollow(pose.position, pose.target, VIEWS.follow.fov); }
     rig.apply();
     building?.beforeRender?.(renderer, scene, camera);
+    options.beforeDraw?.(camera,renderer,scene,building,view,t);
     renderer.render(scene, camera);
     frameCount++;
     if (frameCount === 2) renderer.shadowMap.needsUpdate = false;
@@ -385,7 +378,8 @@ export async function mountGigafactory(host, options = {}) {
   let running = true;
   function loop(now) {
     if (!running) return;
-    const dt = Math.min(.1, (now - last) / 1000);
+    if(document.hidden || options.sleep?.()){ last=now; requestAnimationFrame(loop); return; }
+    const dt = Math.max(0,Math.min(.16, (now - last) / 1000));
     last = now;
     if (playing) time += dt * speed;
     rig.tick(dt);
@@ -424,7 +418,7 @@ export async function mountGigafactory(host, options = {}) {
     THREE, renderer, scene, camera, cells, building, mobile, analytics, cellFactory, campus, status, story, labelSets,
     views: VIEWS, moves: MOVES, handshake: HANDSHAKE, plateId: PLATE_ID, cellPlateId: CELL_PLATE_ID, robotId: ROBOT_ID,
     heroName: hero.name, cycle, missions,
-    get time() { return time; }, get view() { return view; }, get playing() { return playing; }, get faultDemo() { return faultDemo; },
+    refreshSize:resize, get time() { return time; }, get view() { return view; }, get playing() { return playing; }, get faultDemo() { return faultDemo; },
     setView, setPlaying(p) { playing = p; last = performance.now(); }, setSpeed(s) { speed = s; },
     setTime(t) { time = t; }, setFaultDemo(on) { faultDemo = on; listeners.forEach(f => f({ type: 'fault', on })); },
     heroCycleTime, renderAt(t) { time = t; draw(t); }, filmFrame,
@@ -531,6 +525,7 @@ function cameraRig(THREE, camera, element) {
   let drag = null;
   const pointers = new Map();
   element.addEventListener('pointerdown', e => {
+    if(e.pointerType==='mouse' && e.button===1)return;
     element.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     drag = { x: e.clientX, y: e.clientY, button: e.button, pinch: pointers.size === 2 ? pinchDistance() : 0 };
@@ -557,7 +552,7 @@ function cameraRig(THREE, camera, element) {
     offset.setFromSpherical(spherical);
     if (!following) position.copy(target).add(offset);
   });
-  const end = e => { pointers.delete(e.pointerId); if (!pointers.size) drag = null; };
+  const end = e => { pointers.delete(e.pointerId); if (!pointers.size) drag = null; else { const p = [...pointers.values()][0]; drag = {...p,button:0,pinch:0}; } };
   element.addEventListener('pointerup', end);
   element.addEventListener('pointercancel', end);
   element.addEventListener('contextmenu', e => e.preventDefault());
@@ -566,7 +561,7 @@ function cameraRig(THREE, camera, element) {
   function zoom(factor) {
     if (following) { userOffset ||= followOffset.clone(); userOffset.multiplyScalar(Math.max(.4, Math.min(2.5, factor))); if (userOffset.length() < .6) userOffset.setLength(.6); return; }
     const offset = position.clone().sub(target);
-    const length = Math.max(.6, Math.min(2400, offset.length() * factor));
+    const length = Math.max(.6, Math.min(220, offset.length() * factor));
     position.copy(target).add(offset.setLength(length));
   }
   return {

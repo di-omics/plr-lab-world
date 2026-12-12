@@ -39,8 +39,8 @@ export const CASSETTE = Object.freeze({ x: 0, z: -0.22, slots: 4, pitch: 0.045, 
 export const PORT_OFFSET = HALL.dockLocal.x - HALL.portLocal.x;   // 0.75 m from the dock centre to the port centre
 // The port's two nests in robot-local coordinates when docked; y is the nest top (plate bottom).
 export const DOCK_NEST_LOCAL = Object.freeze(HALL.nestOffsets.map(z => Object.freeze({ x: -PORT_OFFSET, y: HALL.nestHeight, z })));
-export const NEAR_NEST = 1;   // index into DOCK_NEST_LOCAL nearer the primary arm (z = +0.145)
-export const FAR_NEST = 0;
+export const NEAR_NEST = 0;   // index into DOCK_NEST_LOCAL nearer the primary arm (z = +0.145)
+export const FAR_NEST = 1;
 export const RESERVOIR_LOCAL = Object.freeze({ x: 0.205, z: -0.335, height: 0.155 });
 export const HEAD_LOCAL = Object.freeze({ x: 0, z: 0.135, mastBase: 0.95, pivot: 1.195 }); // heights at lift 0
 const READER = { y: -0.038, z: 0.036, tilt: 0.2, reach: 0.27 }; // ID reader window in the head frame
@@ -771,9 +771,12 @@ function planArm(side, waypoints, liftAt, report) {
     if (w.joints) q = Float64Array.from(w.joints);
     else {
       const seeds = [prevQ, ...(w.seeds || [])];
+      for (const turn of [0,Math.PI/2,Math.PI,-Math.PI/2]) {
+        for (const bend of [-1.6,-.65]) seeds.push([turn,.28,bend,0,1.22,0]);
+      }
       let best = null;
       for (const s of seeds) {
-        const r = solveArmIK(mount, G, w.pose, s, { iters: 220 });
+        if (best && best.posErr < 1e-5 && best.angErr < 1e-4) break; const r = solveArmIK(mount, G, w.pose, s, { iters: 220 });
         const score = r.posErr + 0.05 * r.angErr + 0.002 * r.q.reduce((sum, v, j) => sum + Math.abs(v - prevQ[j]), 0);
         if (!best || score < best.score) best = { ...r, score };
       }
@@ -876,7 +879,7 @@ export async function build(ctx, options = {}) {
   // Motions, planned once.
   const report = [];
   const motions = { stow: [planMotion('stow', 0, report)] };
-  for (const kind of ['placeRight', 'pickRight', 'scan']) motions[kind] = Array.from({ length: CASSETTE.slots }, (_, k) => planMotion(kind, k, report));
+  for (const kind of ['placeRight', 'pickRight', 'scan']) motions[kind] = Array.from({ length: 1 }, (_, k) => planMotion(kind, k, report));
   if (report.length) console.warn('[mobile] motion planning:\n' + report.slice(0, 20).join('\n'));
 
   // Per-robot state

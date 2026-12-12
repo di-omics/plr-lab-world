@@ -88,10 +88,10 @@ export async function build(ctx) {
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const g = canvas.getContext('2d');
     const X = x => (x - xMin) / width * W, Z = z => (z - zMin) / length * H, S = m => m * W / width;
-    g.fillStyle = '#aab0ad'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#a4afb9'; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 1400; i++) {
       const x = random() * W, y = random() * H, r = 18 + random() * 110;
-      const tone = random() < .5 ? '255,255,255' : '70,78,76';
+      const tone = random() < .5 ? '255,255,255' : '57,69,85';
       const gradient = g.createRadialGradient(x, y, 0, x, y, r);
       gradient.addColorStop(0, `rgba(${tone},${.025 + random() * .045})`); gradient.addColorStop(1, `rgba(${tone},0)`);
       g.fillStyle = gradient; g.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -102,7 +102,7 @@ export async function build(ctx) {
     for (const x of [-6.75, 6.75]) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); }
     const assay = ZONES.assay, z0 = assay.zMin + .3, z1 = assay.zMax - .3;
     const edge = HALL.laneOrigin - ENCLOSURE.x1;                 // aisle face of the workcell enclosures
-    g.fillStyle = '#d4a21a';                                       // aisle edge lines
+    g.fillStyle = '#779ab5';                                       // aisle edge lines
     for (const side of [-1, 1]) g.fillRect(X(side * (edge - .14)) - S(.05), Z(z0), S(.1), Z(z1) - Z(z0));
     g.fillStyle = 'rgba(244,245,243,.92)';                         // dashed centre line between the robot lanes
     for (let z = z0 + .5; z < z1 - 1; z += 2) g.fillRect(X(0) - S(.04), Z(z), S(.08), S(1));
@@ -111,17 +111,41 @@ export async function build(ctx) {
     const back = HALL.laneOrigin - ENCLOSURE.x0;                   // back end of the workcells
     for (const side of [-1, 1]) {                                  // green service walkways behind the rows
       const a = Math.min(side * (back + .45), side * (xMax - .5)), b = Math.max(side * (back + .45), side * (xMax - .5));
-      g.fillStyle = 'rgba(58,132,92,.82)'; g.fillRect(X(a), Z(z0), S(b - a), Z(z1) - Z(z0));
+      g.fillStyle = 'rgba(91,144,178,.84)'; g.fillRect(X(a), Z(z0), S(b - a), Z(z1) - Z(z0));
       g.fillStyle = 'rgba(244,245,243,.9)'; g.fillRect(X(a), Z(z0), S(.07), Z(z1) - Z(z0)); g.fillRect(X(b) - S(.07), Z(z0), S(.07), Z(z1) - Z(z0));
     }
     g.fillStyle = 'rgba(244,245,243,.9)';                          // crossings at the robot doors
     for (const p of PARTITIONS) for (let x = -2.4; x < 2.4; x += .8) g.fillRect(X(x), Z(p.z < 0 ? p.z + .3 : p.z - 1.8), S(.4), S(1.5));
+        // Soft ambient occlusion at the enclosure bases and edges of the hall.
+    g.save();
+    for (const [blur,opacity,inside] of [[.54,.19,.12],[.17,.17,.21]]) {
+      g.fillStyle='rgba(20,34,53,'+opacity+')';
+      g.filter='blur('+S(blur)+'px)';
+      for (const p of placements) {
+        const mid=p.toWorld((ENCLOSURE.x0+ENCLOSURE.x1)/2,0,(ENCLOSURE.z0+ENCLOSURE.z1)/2);
+        const a=(ENCLOSURE.x1-ENCLOSURE.x0)/2-inside,b=(ENCLOSURE.z1-ENCLOSURE.z0)/2-inside;
+        g.fillRect(X(mid.x-a), Z(mid.z-b), S(2*a), S(2*b));
+      }
+    }
+    g.restore();
+    const shade=g.createLinearGradient(0,0,W,0);
+    for(const [x,a] of [[0,.36],[.03,.07],[.14,0],[.84,0],[.97,.07],[1,.35]])shade.addColorStop(x,'rgba(23,41,61,'+a+')');
+    g.fillStyle=shade; g.fillRect(0,0,W,H);
+    // Broad bands of light from the roof. Clip them to the floor paint.
+    g.save(); g.transform(1,-.2,0,1,0,0);
+    for(let y=-H/10;y<H*1.15;y+=S(6.5)){
+      const sun=g.createLinearGradient(0,y,0,y+S(6.5));
+      for(const [q,a] of [[0,0],[.11,.02],[.22,.12],[.5,.095],[.63,.01],[1,0]])sun.addColorStop(q,'rgba(238,249,255,'+a+')');
+      g.fillStyle=sun;g.fillRect(0,y,W,S(6.5));
+    }
+    g.restore();
+
     return texture(canvas);
   }
   function panelTexture() {           // insulated wall panels, one seam per metre
     const c = document.createElement('canvas'); c.width = 128; c.height = 4;
     const g = c.getContext('2d');
-    g.fillStyle = '#e6e8e5'; g.fillRect(0, 0, 128, 4);
+    g.fillStyle = '#e6ebef'; g.fillRect(0, 0, 128, 4);
     g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 2, 4);
     g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(2, 0, 1, 4);
     g.fillStyle = 'rgba(0,0,0,.035)'; g.fillRect(40, 0, 6, 4); g.fillRect(84, 0, 6, 4);
@@ -136,10 +160,10 @@ export async function build(ctx) {
 
   const M = {
     floor: new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: .36, metalness: 0, envMapIntensity: .5 }),
-    ground: standard('#9aa099', .95, 0, { envMapIntensity: .2 }),
+    ground: standard('#edf1f5', .95, 0, { envMapIntensity: .2 }),
     wall: new THREE.MeshStandardMaterial({ map: panelTexture(), roughness: .72, metalness: .05, envMapIntensity: .35, side: THREE.DoubleSide }),
     clerestory: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.22, 1.28, 1.34), side: THREE.DoubleSide }),
-    steel: standard('#d3d6d4', .55, .25, { envMapIntensity: .6 }),
+    steel: standard('#d0d9e1', .55, .25, { envMapIntensity: .6 }),
     deckSteel: standard('#b3b8b6', .7, .2),
     deck: new THREE.MeshStandardMaterial({ map: deckTexture(), color: lin('#e2e5e3'), roughness: .7, metalness: .35, envMapIntensity: .45, side: THREE.DoubleSide }),
     skylight: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.55, 1.6), side: THREE.DoubleSide }),
@@ -150,7 +174,7 @@ export async function build(ctx) {
     rod: standard('#878e90', .5, .7),
     aluminium: standard('#c3c8ca', .35, .85, { envMapIntensity: 1 }),
     kick: standard('#e8eae7', .6, 0),
-    safety: standard('#ddb01c', .5, .1),
+    safety: standard('#84a8c0', .5, .1),
     glass: new THREE.MeshPhysicalMaterial({ color: lin('#e6f0f1'), roughness: .05, metalness: 0, transparent: true, opacity: .1, envMapIntensity: .9, depthWrite: false, side: THREE.DoubleSide })
   };
 

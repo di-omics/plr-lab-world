@@ -266,7 +266,7 @@ export async function build(ctx, options = {}) {
   const fixtureSet = instanced(fixtures.merged(), matrices, { name: 'workcell enclosures' });
   group.add(fixtureSet.group);
   // Enclosure glass: clearer than the shared finish, because the camera often looks through two panes.
-  const paneMaterial = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0xe4eeee).convertSRGBToLinear(), roughness: .04, metalness: 0, transparent: true, opacity: .075, envMapIntensity: .85, depthWrite: false });
+  const paneMaterial = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0xb4ddfc).convertSRGBToLinear(), roughness: .04, metalness: 0, transparent: true, opacity: .067, envMapIntensity: .85, depthWrite: false });
   paneMaterial.userData.glass = true;
   const glass = parts();
   glassPanels(glass, paneMaterial);
@@ -275,7 +275,7 @@ export async function build(ctx, options = {}) {
   const screen = hmiScreen(THREE, renderer);
   const screenGeometry = new THREE.PlaneGeometry(.37, .225);
   screenGeometry.rotateY(Math.PI / 2);
-  screenGeometry.translate(ENCLOSURE.x1 + .052, 1.42, ENCLOSURE.z0 + .5);
+  screenGeometry.translate(ENCLOSURE.x1 + .095, 1.42, ENCLOSURE.z0 + .5);
   const screenSet = instanced([{ geometry: screenGeometry, material: screen }], matrices, { castShadow: false, name: 'workcell displays' });
   group.add(screenSet.group);
   group.add(nameSigns(THREE, renderer, placements, options.readout || 'IP1'));
@@ -475,7 +475,7 @@ function glassPanels(p, m) {
 function hmiScreen(THREE, renderer) {
   const texture = canvasTexture(512, 312, (g, w, h) => {
     g.fillStyle = '#0d1418'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#178f80'; g.fillRect(0, 0, w, 34);
+    g.fillStyle = '#39749e'; g.fillRect(0, 0, w, 34);
     g.fillStyle = '#e9f2f0'; g.font = '600 20px Helvetica, Arial, sans-serif'; g.fillText('RUNNING  ·  IP1 screen', 14, 24);
     g.font = '15px Helvetica, Arial, sans-serif';
     const rows = ['Seeder', 'Incubator', 'Liquid handler', 'Bench arm', 'Reader', 'Rail', 'Load port'];
@@ -483,8 +483,8 @@ function hmiScreen(THREE, renderer) {
       const y = 62 + i * 33;
       g.fillStyle = '#9fb3b0'; g.fillText(row, 14, y + 12);
       g.fillStyle = '#1d2a2f'; g.fillRect(150, y, 280, 16);
-      g.fillStyle = i === 4 ? '#c07a12' : '#2fb39f'; g.fillRect(150, y, 280 * (.35 + ((i * 37) % 60) / 100), 16);
-      g.fillStyle = '#5fd0b8'; g.beginPath(); g.arc(462, y + 8, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = i === 4 ? '#c07a12' : '#7fb7e3'; g.fillRect(150, y, 280 * (.35 + ((i * 37) % 60) / 100), 16);
+      g.fillStyle = '#b0d8ff'; g.beginPath(); g.arc(462, y + 8, 6, 0, Math.PI * 2); g.fill();
     });
   }, renderer);
   return new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(2.1, 2.1, 2.1) });
@@ -497,7 +497,7 @@ function nameSigns(THREE, renderer, placements, readout) {
     placements.forEach((p, i) => {
       const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
       g.fillStyle = '#f3f4f1'; g.fillRect(x, y, cw, ch);
-      g.fillStyle = '#178f80'; g.fillRect(x + 16, y + 18, 8, ch - 36);
+      g.fillStyle = '#39749e'; g.fillRect(x + 16, y + 18, 8, ch - 36);
       g.fillStyle = '#1f2426'; g.font = '600 40px Helvetica, Arial, sans-serif'; g.textBaseline = 'middle';
       g.fillText(p.name, x + 38, y + ch / 2 + 1);
       g.fillStyle = '#6a7477'; g.font = '22px Helvetica, Arial, sans-serif';
@@ -507,7 +507,7 @@ function nameSigns(THREE, renderer, placements, readout) {
   const quad = new THREE.PlaneGeometry(.72, .18);
   quad.rotateY(Math.PI / 2);
   const geometries = [];
-  const offset = new THREE.Matrix4().makeTranslation(ENCLOSURE.x1 + .033, ENCLOSURE.height - .15, (ENCLOSURE.z0 + ENCLOSURE.z1) / 2);
+  const offset = new THREE.Matrix4().makeTranslation(ENCLOSURE.x1 + .055, ENCLOSURE.height - .15, (ENCLOSURE.z0 + ENCLOSURE.z1) / 2);
   const position = [], normal = [], uv = [];
   placements.forEach((p, i) => {
     const g = quad.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(p.matrix, offset));

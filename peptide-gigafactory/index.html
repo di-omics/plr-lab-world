@@ -1,69 +1,63 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peptide gigafactory · proposed design, simulated</title>
-<meta name="claude:search" content="A rendered 3D simulation of a proposed peptide screening factory. You orbit a photoreal assay hall of 24 robotic workcells, follow one barcoded plate from cell seeding through incubation, liquid handling and the plate reader to a mobile robot, and switch between the hall, one workcell, the cell factory and the stability and LC–MS bay. A run record logs each handoff and can show a caught error. It resembles a lab automation digital twin or a factory floor walkthrough.">
-<meta name="description" content="A proposed peptide screening factory, rendered as a simulation: one IP1 assay hall of 24 workcells with a central cell factory and a shared stability and LC–MS bay.">
-<meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23178f80'/%3E%3Cpath d='M7 22h18M9 22V12l7-4 7 4v10' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="gigafactory/gigafactory.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>peptide gigafactory &#183; diana hu</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="gigafactory/gigafactory.css?v=hall2">
 </head>
 <body data-kit="hall/hall-geometry.json" data-motion="hall/hall-motion.json" data-environment="photo/studio-environment.json">
-<div id="stage" aria-label="Interactive 3D view of the proposed factory. Drag to look around, scroll or pinch to zoom."></div>
-<div id="labels" aria-hidden="true"></div>
-
-<header class="brand panel">
-  <p class="kicker">Working draft · rendered simulation</p>
-  <h1>Peptide gigafactory</h1>
-  <p class="lede">One IP1 assay hall: 24 of the roughly 20,200 workcells a full screen needs, with its central cell factory and the shared stability and LC–MS bay. Every instrument runs. Plates change hands only after the receiver has checked them.</p>
-  <div class="key">
-    <p class="fine"><b>Modelled</b> · roadmap sizing</p>
-    <ul id="modelled"></ul>
-    <p class="fine">Full potency confirmation and stability in three matrices, at 5 operating days, 32 plates per workcell a day and 500 injections per LC–MS a day. <b>Illustrative:</b> layout, robot routes and counts, cycle timings (incubation shown compressed), identifiers, readings and thresholds.</p>
-  </div>
-</header>
-
-<nav class="views panel" aria-label="Views">
-  <button data-view="overview">Overview</button>
-  <button data-view="hall">Assay hall</button>
-  <button data-view="workcell">Workcell</button>
-  <button data-view="follow">Follow a plate</button>
-  <button data-view="cells">Cell factory</button>
-  <button data-view="lcms">Stability &amp; LC–MS</button>
-</nav>
-
-<aside class="record panel" aria-live="polite">
-  <div class="record-head">
-    <p class="kicker">Run record</p>
-    <h2><span id="plate-id">P-0412</span> in workcell <span id="cell-name">A11</span></h2>
-    <ol class="journey" id="journey"></ol>
-    <p class="now" id="now"></p>
-  </div>
-  <ol class="events" id="events"></ol>
-  <div class="record-actions">
-    <button id="fault" aria-pressed="false">Show a caught error</button>
-    <details>
-      <summary>How every handoff works</summary>
-      <ol class="handshake" id="handshake"></ol>
-      <p class="fine">A missing proof or an expired clock holds that one spot. Everything else keeps running.</p>
-    </details>
-  </div>
-</aside>
-
-<div class="transport panel">
-  <button id="play" aria-label="Pause">❚❚</button>
-  <div class="speeds" role="group" aria-label="Speed">
-    <button data-speed="1" aria-pressed="true">1×</button>
-    <button data-speed="4" aria-pressed="false">4×</button>
-  </div>
-  <span class="clock" id="clock">00:00</span>
-</div>
-
-<div id="loading" class="loading"><div><p class="kicker">Working draft · rendered simulation</p><p id="loading-text">Loading the factory</p></div></div>
-
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path d="M7 4.5L19 12 7 19.5Z" fill="currentColor" /></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="sub" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M4 12h16m-8 8V4"/></symbol>
+</svg>
+<main id="world">
+  <header>
+    <h1>peptide gigafactory</h1>
+    <span class="meta">simulation</span>
+    <div class="end"><button id="open" aria-expanded="false" aria-controls="record" disabled>run log <svg><use href="#right"/></svg></button></div>
+  </header>
+  <section id="stage" aria-label="3d factory. drag to orbit, scroll to zoom, shift and drag to pan.">
+    <aside id="record" aria-label="Simulated run log" hidden>
+      <div class="row"><strong id="label">simulated run</strong><button id="back" class="icon" aria-label="Close log"><svg><use href="#close"/></svg></button></div>
+      <ol id="entries"></ol>
+      <div class="row"><button id="follow">follow plate</button><button id="fault" aria-pressed="false">show error</button></div>
+    </aside>
+    <div id="loading" role="status">
+      <div id="loading-card"><span id="loading-text">opening the hall</span><div id="loading-line"></div></div>
+    </div>
+  </section>
+  <footer>
+    <div class="transport">
+      <button type="button" class="icon" title="Pause (space)" aria-label="Pause" id="play"><svg><use href="#pause"/></svg></button>
+      <button id="speed" title="Change speed">1&#215;</button>
+      <span id="clock">00:00</span>
+    </div>
+    <nav aria-label="Camera views">
+      <button data-view="hall" aria-pressed="true">hall</button>
+      <button data-view="overview" aria-pressed="false">floor plan</button>
+      <button data-view="workcell" aria-pressed="false">workcell</button>
+      <button data-view="handoff" aria-pressed="false">handoff</button>
+      <button data-view="cells" aria-pressed="false">cell supply</button>
+      <button data-view="lcms" aria-pressed="false">lc&#8211;ms</button>
+    </nav>
+    <div class="tools">
+      <button id="minus" class="icon" title="Zoom out" aria-label="Zoom out"><svg><use href="#sub"/></svg></button>
+      <button id="plus" class="icon" title="Zoom in" aria-label="Zoom in"><svg><use href="#add"/></svg></button>
+      <button id="home" class="icon" aria-label="Reset view" title="Reset view (R)"><svg><use href="#reset"/></svg></button>
+      <button id="expand" class="icon" title="Full screen (F)" aria-label="Full screen"><svg><use href="#full"/></svg></button>
+    </div>
+  </footer>
+</main>
 <script src="hall/three.min.js"></script>
-<script type="module" src="gigafactory/ui.js"></script>
+<script type="module" src="gigafactory/ui.js?v=hall2"></script>
 </body>
 </html>

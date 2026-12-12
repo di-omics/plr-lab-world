@@ -32,14 +32,14 @@ export function finish(name) {
     darkGrey: () => standard(0x3a4043, .45, .35, .55),
     blackPlastic: () => standard(0x1f2224, .55, 0, .35),
     rubber: () => standard(0x1d2021, .85, 0, .12),
-    teal: () => standard(0x178f80, .42, .08, .5),            // the page's accent colour
+    teal: () => standard(0x477fa8, .42, .08, .5),            // the page's accent colour
     safetyYellow: () => standard(0xd9b23c, .5, 0, .4),
     plate: () => standard(0xf3f4f1, .48, 0, .35),            // microplate body
     plateBlack: () => standard(0x141618, .5, 0, .3),         // black-walled assay plate
     label: () => standard(0xffffff, .6, 0, .3),
     screen: () => new THREE.MeshPhysicalMaterial({ color: lin(0x0d1317), roughness: .12, metalness: 0, clearcoat: .6, envMapIntensity: 1.1 }),
-    glass: () => new THREE.MeshPhysicalMaterial({ color: lin(0xdfe9ea), roughness: .05, metalness: 0, transparent: true, opacity: .18, envMapIntensity: 1.3, depthWrite: false }),
-    glassTinted: () => new THREE.MeshPhysicalMaterial({ color: lin(0x9fb6b8), roughness: .06, metalness: 0, transparent: true, opacity: .32, envMapIntensity: 1.2, depthWrite: false }),
+    glass: () => new THREE.MeshPhysicalMaterial({ color: lin(0xc4ddec), roughness: .05, metalness: 0, transparent: true, opacity: .18, envMapIntensity: 1.3, depthWrite: false }),
+    glassTinted: () => new THREE.MeshPhysicalMaterial({ color: lin(0x9cbad0), roughness: .06, metalness: 0, transparent: true, opacity: .32, envMapIntensity: 1.2, depthWrite: false }),
     medium: () => new THREE.MeshStandardMaterial({ color: lin(0xd9849b), roughness: .25, metalness: 0, transparent: true, opacity: .82, envMapIntensity: .8 }),
     // Unlit emitters. Values above 1 read as bright after tone mapping.
     lightPanel: () => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.18, 2.1) }),

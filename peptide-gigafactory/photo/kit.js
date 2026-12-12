@@ -24,7 +24,13 @@ const LANE_HELPERS = new Set([70, 71, 72, 73, 74, 75]);
 
 export async function loadHallKit(url) {
   const THREE = window.THREE;
-  const doc = await fetchJsonMaybeGzip(url);
+  const [doc, panels] = await Promise.all([
+    fetchJsonMaybeGzip(url),
+    fetchJsonMaybeGzip(new URL('./panels.json', import.meta.url))
+  ]);
+  for (const image of doc.images) {
+    if (Object.hasOwn(panels, image.uuid)) image.url = panels[image.uuid];
+  }
   const scene = await new Promise((resolve, reject) => {
     try { new THREE.ObjectLoader().parse(doc, resolve); } catch (error) { reject(error); }
   });

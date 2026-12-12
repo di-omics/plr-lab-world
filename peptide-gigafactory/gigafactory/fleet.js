@@ -9,7 +9,7 @@ const SPEED = 1.0;          // m/s along a path
 const TURN = 1.5;           // rad/s turning on the spot
 export const ACT = { placeRight: 3.2, pickRight: 3.6, scan: 1.2 };
 // Fraction of each manipulation at which the gripper closes on (pick) or releases (place) the plate.
-export const GRASP = { pickRight: .42, placeRight: .62 };
+export const GRASP = { pickRight: .24, placeRight: .75 };
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const headingTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);

@@ -30,7 +30,7 @@ export const BUILDING = {
 };
 
 export const ZONES = {
-  analytics: { key: 'analytics', name: 'Stability and LC–MS', xMin: -13.5, xMax: 13.5, zMin: -33, zMax: -21.5 },
+  analytics: { key: 'analytics', name: 'Stability and LC\u2013MS', xMin: -13.5, xMax: 13.5, zMin: -33, zMax: -21.5 },
   assay: { key: 'assay', name: 'Assay hall', xMin: -13.5, xMax: 13.5, zMin: -21.5, zMax: 21.5 },
   cells: { key: 'cells', name: 'Central cell factory', xMin: -13.5, xMax: 13.5, zMin: 21.5, zMax: 45 }
 };
@@ -71,7 +71,7 @@ export const MODEL = {
   readouts: [
     { key: 'ip1', name: 'IP1', halls: 161, workcells: 3844, plates: 615000 },
     { key: 'camp', name: 'cAMP', halls: 161, workcells: 3844, plates: 615000 },
-    { key: 'arrestin', name: 'β-arrestin', halls: 160, workcells: 3838, plates: 614000 }
+    { key: 'arrestin', name: '\u03b2-arrestin', halls: 160, workcells: 3838, plates: 614000 }
   ],
   halls: 482,
   workcellsPerHall: 24,
@@ -96,7 +96,7 @@ export const CAMPUS = {
 const UP = [0, 1, 0];
 
 // The 24 workcells of the hero hall. Row A is west of the aisle, row B east.
-// A workcell's local +x points toward the aisle; east-row workcells are turned 180°, not mirrored.
+// A workcell's local +x points toward the aisle; east-row workcells are turned 180 deg, not mirrored.
 export function workcellPlacements(THREE) {
   const up = new THREE.Vector3(...UP), one = new THREE.Vector3(1, 1, 1);
   const list = [];

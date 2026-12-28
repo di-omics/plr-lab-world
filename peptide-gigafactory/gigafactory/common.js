@@ -176,7 +176,7 @@ export function instanced(batches, matrices, options = {}) {
 }
 
 // Named instruments inside one exported workcell (hall.children[5].children[3]), by child index.
-// Coordinates are workcell-local: stations run along x, the rail is at z ≈ +0.9, the aisle end is +x.
+// Coordinates are workcell-local: stations run along x, the rail is at z ~ +0.9, the aisle end is +x.
 export const KIT_PIECES = {
   star: [0, 10, 11, 12],                 // Hamilton STAR liquid handler (x -0.83..0.83, top 1.70 m)
   starTable: [1, 2, 3, 4, 5, 6, 7, 8, 9],

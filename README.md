@@ -5,7 +5,7 @@ PyLabRobot. 9 stations, 1 example each, simulation only.
 
 Open the pages: [how each station is reached](https://di-omics.github.io/plr-lab-world/), [the replay](https://di-omics.github.io/plr-lab-world/replay.html) and [the lab in the loop](https://di-omics.github.io/plr-lab-world/loop.html).
 
-[Explore the 3D peptide screening hall](https://di-omics.github.io/plr-lab-world/peptide-hall/). The browser simulation shows three parallel workcells for IP-1, cAMP, and β-arrestin.
+[Explore the 3D peptide screening hall](https://di-omics.github.io/plr-lab-world/peptide-hall/). The browser simulation shows three parallel workcells for IP-1, cAMP, and &beta;-arrestin.
 
 [Explore the peptide gigafactory draft](https://di-omics.github.io/plr-lab-world/peptide-gigafactory/). This separate simulation shows the 24-workcell hall, plate handoffs, and the caught-error run record. [Asset credits](peptide-gigafactory/credits.txt).
 

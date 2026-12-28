@@ -328,7 +328,7 @@ button,select{font-weight:350}
 #schemaDiagram.harnessDiagram{background:none;margin:10px 0 0;padding:0}
 .harnessFlow{display:flex;gap:0;align-items:stretch;list-style:none;padding:0;margin:8px 0 12px;border-block:1px solid var(--line)}
 .harnessFlow li{flex:1;display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:14px;color:var(--ink)}
-.harnessFlow li:not(:last-child)::after{content:"→";color:var(--accent);padding:0 8px}
+.harnessFlow li:not(:last-child)::after{content:"\002192";color:var(--accent);padding:0 8px}
 .harnessInstruments{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:linear-gradient(90deg,var(--draft) .6px,transparent .6px),linear-gradient(var(--draft) .6px,transparent .6px);background-size:22px 22px}
 .harnessInstruments .schemaNode{background:var(--panel);border-color:var(--line);font-weight:400;align-content:center}
 .harnessInstruments .schemaNode[aria-pressed=true]{border-color:var(--accent);background:var(--guide)}
@@ -453,7 +453,7 @@ button,select{font-weight:350}
       <button id="cardClose" type="button" aria-label="Close">Close</button>
       <h2 id="cName"></h2>
       <p class="sub" id="cSub"></p>
-      <a id="cReference" hidden target="_blank" rel="noopener noreferrer">Manufacturer reference ↗</a>
+      <a id="cReference" hidden target="_blank" rel="noopener noreferrer">Manufacturer reference &#8599;</a>
       <button id="cHarness" type="button" hidden>Harness connection</button>
       <p class="state" id="cState"><i></i><span id="cStateText"></span></p>
       <details id="methodBox"><summary>How it works</summary>
@@ -489,7 +489,7 @@ button,select{font-weight:350}
     </nav>
   </div>
   <dialog id="hallSchematic" aria-labelledby="schemaTitle">
-    <header class="schemaHeader"><div><p class="eyebrow">World · Schematic</p><h2 id="schemaTitle">Assay hall</h2></div><button type="button" id="schemaClose" autofocus>Close</button></header>
+    <header class="schemaHeader"><div><p class="eyebrow">World &#183; Schematic</p><h2 id="schemaTitle">Assay hall</h2></div><button type="button" id="schemaClose" autofocus>Close</button></header>
     <div class="schemaTabs" role="group" aria-label="Choose a schematic"></div>
     <p id="schemaReadout" hidden></p>
     <div id="schemaDiagram"></div>
@@ -535,7 +535,7 @@ button,select{font-weight:350}
 /*
 The MIT License
 
-Copyright © 2010-2021 three.js authors
+Copyright (c) 2010-2021 three.js authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1068,7 +1068,7 @@ function fmtConc(m){
   var v;
   if(m<0.9995e-9){ v=m*1e12; return (v<9.95?v.toFixed(1):Math.round(v))+' pM'; }
   if(m<0.9995e-6){ v=m*1e9; return (v<9.95?v.toFixed(1):Math.round(v))+' nM'; }
-  v=m*1e6; return (v<9.95?v.toFixed(1):Math.round(v))+' µM';
+  v=m*1e6; return (v<9.95?v.toFixed(1):Math.round(v))+' \u00b5M';
 }
 function wellName(r,c){ return 'ABCDEFGHIJKLMNOP'.charAt(r)+(c+1); }
 
@@ -2030,9 +2030,9 @@ function plasmaState(key){
   var P=plasmaSync(simT), s=P.st, a=P.acts, v=PLASMA.v;
   switch(key){
     case 'plasma': return 'Run '+P.cur+': '+plasmaText(s)+'.';
-    case 'pLh': if(s.s==='sample') return 'Moving '+v.sample+' µL from the incubation plate to the quench plate, '+PLASMA.t[s.i]+' min.';
+    case 'pLh': if(s.s==='sample') return 'Moving '+v.sample+' \u00b5L from the incubation plate to the quench plate, '+PLASMA.t[s.i]+' min.';
       return a.pLh?'Moving supernatant to the injection plate.':'Idle.';
-    case 'pShake': return a.pShake?'Holding the incubation plate at 37 °C, shaking.':'Idle.';
+    case 'pShake': return a.pShake?'Holding the incubation plate at 37 \u00b0C, shaking.':'Idle.';
     case 'pSeal': return a.pSeal?'Sealing the quench plate.':'Idle.';
     case 'pSpin': return a.pSpin?'Spinning the quench plate.':'Idle.';
     case 'pArm': switch(P.arm.job){
@@ -2564,54 +2564,54 @@ function st(at,role,s,say,est){ return {at:at,role:role,s:s,say:say,est:!!est}; 
 var ASSAYS={
   ip1:{readout:'IP-1 buildup reports signaling through Gq and phospholipase C.',label:'IP-1',kit:'HTRF IP-One Gq',src:['ipone','iponeGuide'],darker:'made more IP1',two:true,x:3.5,
     verbs:['Change the medium, add agonist','Add the 2 detection reagents',''],
-    well:['20 µL of cells, grown overnight. Medium removed.','20 µL of stimulation buffer.','8 µL from the dilution plate.','6 µL of IP1-d2, then 6 µL of Anti-IP1-Cryptate.','40 µL in the well at the read.'],
-    wellNote:'The 20 µL of stimulation buffer is worked out from the manual’s 3.5X agonist and 40 µL final volume.',
-    note:'Revvity’s agonist optimization guide describes the 40 µL format. The Gq response is a model assumption. This schedule uses an 18 h attachment period and estimated robot times.',
+    well:['20 \u00b5L of cells, grown overnight. Medium removed.','20 \u00b5L of stimulation buffer.','8 \u00b5L from the dilution plate.','6 \u00b5L of IP1-d2, then 6 \u00b5L of Anti-IP1-Cryptate.','40 \u00b5L in the well at the read.'],
+    wellNote:'The 20 \u00b5L of stimulation buffer is worked out from the manual\u2019s 3.5X agonist and 40 \u00b5L final volume.',
+    note:'Revvity\u2019s agonist optimization guide describes the 40 \u00b5L format. The Gq response is a model assumption. This schedule uses an 18 h attachment period and estimated robot times.',
     doing:['Changing the medium and adding agonist to','Adding the 2 detection reagents to',''],
     steps:[st('culture','',0,'Grow the cells in T175 flasks.'),
-      st('seed','seed',60,'Seed 20 µL of cells per well in a white 384-well plate.',1),
-      st('inc','attach',64800,'Overnight at 37 °C, 5% CO2. This run holds 18 h.'),
+      st('seed','seed',60,'Seed 20 \u00b5L of cells per well in a white 384-well plate.',1),
+      st('inc','attach',64800,'Overnight at 37 \u00b0C, 5% CO2. This run holds 18 h.'),
       st('star','prep',240,'Sample prep: from the deep-well plate, dilute 16 peptides across a 384-well plate, 10 doses each, at 3.5X.',1),
-      st('star','dose',180,'Remove the medium. Add stimulation buffer, then 8 µL of agonist at 3.5X.',1),
-      st('inc','treat',3600,'Stimulate at 37 °C. The kit allows 30 min to 2 h. This run uses'),
-      st('star','detect',90,'Add 6 µL of IP1-d2, then 6 µL of Anti-IP1-Cryptate. 40 µL in the well.',1),
+      st('star','dose',180,'Remove the medium. Add stimulation buffer, then 8 \u00b5L of agonist at 3.5X.',1),
+      st('inc','treat',3600,'Stimulate at 37 \u00b0C. The kit allows 30 min to 2 h. This run uses'),
+      st('star','detect',90,'Add 6 \u00b5L of IP1-d2, then 6 \u00b5L of Anti-IP1-Cryptate. 40 \u00b5L in the well.',1),
       st('hotel','develop',3600,'Room temperature.'),
       st('reader','read',120,'Read HTRF at 665 nm and 620 nm. The ratio falls as IP1 rises.',1),
-      st('qc','',0,'Release the simulated plate at Z′ ≥ 0.50 and CV ≤ 20% for each control. Hold other plates for review.')]},
+      st('qc','',0,'Release the simulated plate at Z\u2032 \u2265 0.50 and CV \u2264 20% for each control. Hold other plates for review.')]},
   camp:{readout:'In this model, Gs activation raises cyclic AMP inside the cell.',label:'cAMP',kit:'HitHunter cAMP for Small Molecules',src:['hithunter'],darker:'made more cAMP',two:true,x:3,
     verbs:['Change to assay buffer, add agonist','Add antibody and detection solution','Add Solution A'],
-    well:['20 µL of cells, grown overnight. Medium removed.','10 µL of cAMP Assay Buffer.','5 µL from the dilution plate.','5 µL of cAMP Antibody Reagent, then 20 µL of Working cAMP Detection Solution.','1 hour later, 20 µL of cAMP Solution A.','60 µL in the well at the read.'],
+    well:['20 \u00b5L of cells, grown overnight. Medium removed.','10 \u00b5L of cAMP Assay Buffer.','5 \u00b5L from the dilution plate.','5 \u00b5L of cAMP Antibody Reagent, then 20 \u00b5L of Working cAMP Detection Solution.','1 hour later, 20 \u00b5L of cAMP Solution A.','60 \u00b5L in the well at the read.'],
     wellNote:'',
-    note:'This simulation assumes a Gs-coupled agonist response in the cAMP cell. The protocol uses Eurofins DiscoverX’s 384-well format. The dilution design and robot times are simulation choices.',
+    note:'This simulation assumes a Gs-coupled agonist response in the cAMP cell. The protocol uses Eurofins DiscoverX\u2019s 384-well format. The dilution design and robot times are simulation choices.',
     doing:['Changing to assay buffer and adding agonist to','Adding the antibody and the detection solution to','Adding Solution A to'],
     steps:[st('culture','',0,'Grow the cells in T175 flasks.'),
-      st('seed','seed',60,'Seed 20 µL of cells per well in a 384-well plate.',1),
-      st('inc','attach',64800,'37 °C, 5% CO2. Overnight is typical. This run holds 18 h.'),
+      st('seed','seed',60,'Seed 20 \u00b5L of cells per well in a 384-well plate.',1),
+      st('inc','attach',64800,'37 \u00b0C, 5% CO2. Overnight is typical. This run holds 18 h.'),
       st('star','prep',240,'Sample prep: from the deep-well plate, dilute 16 peptides across a 384-well plate, 10 doses each, at 3X.',1),
-      st('star','dose',180,'Remove the plating medium. Add 10 µL of cAMP Assay Buffer, then 5 µL of agonist at 3X.',1),
-      st('inc','treat',1800,'Stimulate at 37 °C. Typical time in the manual:'),
-      st('star','detect',90,'Add 5 µL of cAMP Antibody Reagent, then 20 µL of Working cAMP Detection Solution.',1),
+      st('star','dose',180,'Remove the plating medium. Add 10 \u00b5L of cAMP Assay Buffer, then 5 \u00b5L of agonist at 3X.',1),
+      st('inc','treat',1800,'Stimulate at 37 \u00b0C. Typical time in the manual:'),
+      st('star','detect',90,'Add 5 \u00b5L of cAMP Antibody Reagent, then 20 \u00b5L of Working cAMP Detection Solution.',1),
       st('hotel','develop',3600,'Room temperature, in the dark.'),
-      st('star','detect2',60,'Add 20 µL of cAMP Solution A. 60 µL in the well.',1),
+      st('star','detect2',60,'Add 20 \u00b5L of cAMP Solution A. 60 \u00b5L in the well.',1),
       st('hotel','develop2',10800,'Room temperature, in the dark.'),
       st('reader','read',120,'Read luminescence, 0.1 to 1 s per well. The light rises as cAMP rises.',1),
-      st('qc','',0,'Release the simulated plate at Z′ ≥ 0.50 and CV ≤ 20% for each control. Hold other plates for review.')]},
-  arr:{readout:'This assay measures how much β-arrestin the activated receptor recruits.',label:'β-arrestin',kit:'PathHunter β-Arrestin',src:['pathhunter'],darker:'recruited more β-arrestin',x:5,
+      st('qc','',0,'Release the simulated plate at Z\u2032 \u2265 0.50 and CV \u2264 20% for each control. Hold other plates for review.')]},
+  arr:{readout:'This assay measures how much \u03b2-arrestin the activated receptor recruits.',label:'\u03b2-arrestin',kit:'PathHunter \u03b2-Arrestin',src:['pathhunter'],darker:'recruited more \u03b2-arrestin',x:5,
     verbs:['Add agonist','Add detection solution',''],
-    well:['20 µL of cells, grown overnight. The medium stays.','5 µL from the dilution plate.','12.5 µL of Working Detection Solution.','37.5 µL in the well at the read.'],
+    well:['20 \u00b5L of cells, grown overnight. The medium stays.','5 \u00b5L from the dilution plate.','12.5 \u00b5L of Working Detection Solution.','37.5 \u00b5L in the well at the read.'],
     wellNote:'',
-    note:'This simulation assumes a compatible recruitment reporter cell line. The protocol uses Eurofins DiscoverX’s 384-well format. The dilution design and robot times are simulation choices.',
+    note:'This simulation assumes a compatible recruitment reporter cell line. The protocol uses Eurofins DiscoverX\u2019s 384-well format. The dilution design and robot times are simulation choices.',
     doing:['Adding agonist to','Adding the detection solution to',''],
     steps:[st('culture','',0,'Grow the cells in T175 flasks.'),
-      st('seed','seed',60,'Seed 20 µL of cells per well in a white-walled 384-well plate.',1),
-      st('inc','attach',64800,'Overnight at 37 °C, 5% CO2. This run holds 18 h.'),
+      st('seed','seed',60,'Seed 20 \u00b5L of cells per well in a white-walled 384-well plate.',1),
+      st('inc','attach',64800,'Overnight at 37 \u00b0C, 5% CO2. This run holds 18 h.'),
       st('star','prep',240,'Sample prep: from the deep-well plate, dilute 16 peptides across a 384-well plate, 10 doses each, at 5X.',1),
-      st('star','dose',60,'Add 5 µL of agonist at 5X. No medium change.',1),
-      st('inc','treat',5400,'Stimulate at 37 °C, 5% CO2. Typical time in the manual:'),
-      st('star','detect',60,'Add 12.5 µL of Working Detection Solution. 37.5 µL in the well.',1),
+      st('star','dose',60,'Add 5 \u00b5L of agonist at 5X. No medium change.',1),
+      st('inc','treat',5400,'Stimulate at 37 \u00b0C, 5% CO2. Typical time in the manual:'),
+      st('star','detect',60,'Add 12.5 \u00b5L of Working Detection Solution. 37.5 \u00b5L in the well.',1),
       st('hotel','develop',3600,'Room temperature, in the dark.'),
       st('reader','read',120,'Read luminescence within 2 h of the reagent, 0.1 to 1 s per well. The light rises with recruitment.',1),
-      st('qc','',0,'Release the simulated plate at Z′ ≥ 0.50 and CV ≤ 20% for each control. Hold other plates for review.')]}
+      st('qc','',0,'Release the simulated plate at Z\u2032 \u2265 0.50 and CV \u2264 20% for each control. Hold other plates for review.')]}
 };
 /* the timers the scheduler needs, read straight from the steps */
 function assayTimes(a){
@@ -2675,11 +2675,11 @@ function stockSlot(assay,r,c){
     return {name:control?'Stability control':(plasma?'Top hit ':'Peptide ')+(row+1),
       mark:control?'C':String(row+1),kind:control?'reference':'sample',row:row,col:plasma?0:2,
       route:plasma?'Feeds quench row '+letter+' through the incubation plate. Each time point has three replicates.':
-        'Feeds row '+letter+' of the dilution plate, then the assay plate. Columns 3–12 and 13–22 hold matching dose series.'};
+        'Feeds row '+letter+' of the dilution plate, then the assay plate. Columns 3\u201312 and 13\u201322 hold matching dose series.'};
   }
   if(!plasma&&c===2&&r<2) return r===0?
-    {name:'Matched vehicle',mark:'V',kind:'vehicle',row:0,col:0,route:'Feeds control columns 1–2 in every destination row.'}:
-    {name:'Reference agonist',mark:'R',kind:'reference',row:0,col:23,route:'Feeds control columns 23–24 in every destination row.'};
+    {name:'Matched vehicle',mark:'V',kind:'vehicle',row:0,col:0,route:'Feeds control columns 1\u20132 in every destination row.'}:
+    {name:'Reference agonist',mark:'R',kind:'reference',row:0,col:23,route:'Feeds control columns 23\u201324 in every destination row.'};
   return {name:'Unused',mark:'',kind:'unused',route:'No sample is assigned to this stock well.'};
 }
 /* ---------- from experiment to execution: 1 plate through 1 protocol, as the list of calls the schedule makes ----------
@@ -2693,7 +2693,7 @@ function callsFor(a){
   c('rail','Move plate, port to incubator','in_rail');
   c('inc','Store plate','in_station in_store');
   role='attach';
-  c('inc','Hold '+dur(t.attach)+' at 37 °C','attach attached',1);
+  c('inc','Hold '+dur(t.attach)+' at 37 \u00b0C','attach attached',1);
   role='prep';
   c('star','Prepare the dilution plate','');  L[L.length-1].ahead=true;       /* made ahead, between plates */
   role='dose';
@@ -2703,7 +2703,7 @@ function callsFor(a){
   c('star','Move plate back','dose_back');
   c('inc','Store plate','dose_station dose_store');
   role='treat';
-  c('inc','Hold '+dur(t.treat)+' at 37 °C','treat treated',1);
+  c('inc','Hold '+dur(t.treat)+' at 37 \u00b0C','treat treated',1);
   role='detect';
   c('inc','Fetch plate','detect_call detect_out detect_ready');
   c('star','Move plate to the deck','detect_in');
@@ -2740,7 +2740,7 @@ function execRows(a,L){
 }
 /* ---------- plasma stability of the top hits, read on the LC-MS ----------
    Not a kit: every step is a public method, linked in PLASMA.src. What a source prints is used as printed:
-     patent  = a 1 mM stock in DMSO, the volumes (so 50 µM in the well), 37 °C, the 1:1 acetonitrile:methanol quench at 3 volumes,
+     patent  = a 1 mM stock in DMSO, the volumes (so 50 uM in the well), 37 deg C, the 1:1 acetonitrile:methanol quench at 3 volumes,
                spin, and qualitative MALDI analysis. The quantitative LC-MS/MS readout here is a proposed adaptation
      service = time points 0 to 120 min, internal standard in the quench, a control metabolized by plasma esterases,
                half-life and percent remaining against the 0 minute sample
@@ -2749,20 +2749,20 @@ function execRows(a,L){
    first), the plate spin. The plasma stability bench runs it as a scripted simulation.
    Quench plate: 1 row each for 15 top hits and, in row P, the control (a compound, not a peptide), the time points left to right,
    PLASMA.rep times. So the words say peptide only where the control is not meant. */
-var PLASMA={readout:'The planned 50 µM plasma assay tracks intact peptide over time by LC-MS/MS.',label:'Plasma stability',t:[0,5,15,30,60,120,180,240],rep:3,v:{plasma:47.5,stock:2.5,sample:5,quench:15},
+var PLASMA={readout:'The planned 50 \u00b5M plasma assay tracks intact peptide over time by LC-MS/MS.',label:'Plasma stability',t:[0,5,15,30,60,120,180,240],rep:3,v:{plasma:47.5,stock:2.5,sample:5,quench:15},
   who:{pip:'Liquid handler',shake:'Shaker',seal:'Sealer',spin:'Centrifuge',lcms:'LC-MS'},
   inStep:'15 top hits and 1 control, in a deep-well plate.',inWho:'Scientist',inCall:'Load the plate and the plasma',
   outStep:'Parent remaining over time. Half-life when estimable.',
   out:'Normalize each parent peak area to its internal standard, then report percent of time zero. Report an apparent half-life only when quantifiable points support a decay fit.',
   steps:[
-    {say:'Quench plate: 15 µL of 1:1 acetonitrile:methanol with internal standard in every well.',calls:[['pip','Fill the quench plate',1,' · made ahead']]},
-    {say:'Incubation plate: 47.5 µL of plasma per well, at 37 °C. 15 top hits and 1 control, 3 wells each.',calls:[['pip','Add plasma',1],['shake','Hold at 37 °C, shaking',1]]},
-    {say:'Add 2.5 µL of 1 mM stock in DMSO to every well: 50 µM in 5% DMSO. The clock starts.',calls:[['pip','Add the stocks',1]]},
-    {say:'At 0, 5, 15, 30, 60, 120, 180 and 240 min: 5 µL from every well into the quench plate.',calls:[['pip','Move 5 µL to the quench plate',8,' · 8 timed calls']]},
+    {say:'Quench plate: 15 \u00b5L of 1:1 acetonitrile:methanol with internal standard in every well.',calls:[['pip','Fill the quench plate',1,' \u00b7 made ahead']]},
+    {say:'Incubation plate: 47.5 \u00b5L of plasma per well, at 37 \u00b0C. 15 top hits and 1 control, 3 wells each.',calls:[['pip','Add plasma',1],['shake','Hold at 37 \u00b0C, shaking',1]]},
+    {say:'Add 2.5 \u00b5L of 1 mM stock in DMSO to every well: 50 \u00b5M in 5% DMSO. The clock starts.',calls:[['pip','Add the stocks',1]]},
+    {say:'At 0, 5, 15, 30, 60, 120, 180 and 240 min: 5 \u00b5L from every well into the quench plate.',calls:[['pip','Move 5 \u00b5L to the quench plate',8,' \u00b7 8 timed calls']]},
     {say:'Seal the quench plate. Spin down the protein.',calls:[['seal','Seal plate',1],['spin','Spin plate',1]]},
     {say:'Supernatant into an injection plate, 1:1 with water.',calls:[['pip','Move supernatant, add water',1]]},
-    {say:'Queue the 384 sample wells for serial LC-MS/MS analysis with blanks and analytical QCs.',calls:[['lcms','Submit the sample sequence',1,' · separate injections']]}],
-  well:['15 µL of 1:1 acetonitrile:methanol with internal standard, filled ahead.','5 µL from the incubation plate, moved in at its time point.',
+    {say:'Queue the 384 sample wells for serial LC-MS/MS analysis with blanks and analytical QCs.',calls:[['lcms','Submit the sample sequence',1,' \u00b7 separate injections']]}],
+  well:['15 \u00b5L of 1:1 acetonitrile:methanol with internal standard, filled ahead.','5 \u00b5L from the incubation plate, moved in at its time point.',
         'Sealed and spun. Supernatant to the injection plate, 1:1 with water.'],
   ctlNote:'Row P is an esterase-labile control. Its expected loss checks plasma activity across the incubation.',
   src:[['patent','https://patents.google.com/patent/US10118947B2/en'],['service protocol','https://www.evotec.com/en/drug-metabolism/plasma-stability'],
@@ -2772,7 +2772,7 @@ function plasmaCalls(){ var n=0; PLASMA.steps.forEach(function(x){ x.calls.forEa
 function plasmaWell(r,c){
   var P=PLASMA, nt=P.t.length, t=P.t[c%nt], k=Math.floor(c/nt)+1, ctl=r===15, who=ctl?'the control':'top hit '+(r+1);
   return {well:wellName(r,c),kind:ctl?'ctl':'hit',row:r,t:t,rep:k,what:(ctl?'Control':'Top hit '+(r+1))+', '+t+' min, replicate '+k,
-    src:'Incubation plate: '+who+' in plasma at 37 °C, replicate '+k+'.',adds:P.well.slice(),note:ctl?P.ctlNote:'',moved:''};
+    src:'Incubation plate: '+who+' in plasma at 37 \u00b0C, replicate '+k+'.',adds:P.well.slice(),note:ctl?P.ctlNote:'',moved:''};
 }
 /* what a work cell is given, and what it gives back */
 var CELL_IO={inStep:'16 peptides in a deep-well plate.',inWho:'Scientist',inCall:'Load the plate',
@@ -2781,7 +2781,7 @@ var CELL_IO={inStep:'16 peptides in a deep-well plate.',inWho:'Scientist',inCall
    of the next plate of the same 16 peptides */
 function outputLine(s){
   var up=0, down=0, v=[], k=s.n.pick+s.n.keep, i;
-  if(!s.pass) return 'Plate '+s.plate+': Z′ '+s.zprime.toFixed(2)+', held for control QC. This read contributes no potencies or dose changes.';
+  if(!s.pass) return 'Plate '+s.plate+': Z\u2032 '+s.zprime.toFixed(2)+', held for control QC. This read contributes no potencies or dose changes.';
   for(i=0;i<s.tops.length;i++){ if(s.nextTops[i]>s.tops[i]) up++; else if(s.nextTops[i]<s.tops[i]) down++; }
   if(up) v.push(up+(up===1?' starts':' start')+' higher');
   if(down) v.push(down+(down===1?' starts':' start')+' lower');
@@ -2824,7 +2824,7 @@ function plasmaStage(m,out){
 function plasmaText(st){
   switch(st.s){
     case 'sample': return 'sampling at '+PLASMA.t[st.i]+' min';
-    case 'hold': return 'holding at 37 °C';
+    case 'hold': return 'holding at 37 \u00b0C';
     case 'seal': return 'sealing';
     case 'spin': return 'spinning';
     case 'inject': return 'to the injection plate';
@@ -2936,7 +2936,7 @@ var SRC={
   zhang:['Zhang et al. 1999','https://doi.org/10.1177/108705719900400206'],
   agm:['Assay Guidance Manual, HTS Assay Validation','https://www.ncbi.nlm.nih.gov/books/NBK83783/'],
   hithunter:['Eurofins DiscoverX HitHunter cAMP manual, 70-317','https://cf-ecom-products.ncsa.discoverx.com/PROD/Resources/Products/UserManual/DetectionKits/70-317_HitHunter_cAMP_Assay_for_Small_Molecules.pdf'],
-  pathhunter:['Eurofins DiscoverX PathHunter β-Arrestin manual, 70-247','https://cf-ecom-products.ncsa.discoverx.com/PROD/Resources/Products/UserManual/CellLines/70-247_PathHunter_Beta-Arrestin_Assay_for_GPCR_Cell_Lines.pdf']
+  pathhunter:['Eurofins DiscoverX PathHunter \u03b2-Arrestin manual, 70-247','https://cf-ecom-products.ncsa.discoverx.com/PROD/Resources/Products/UserManual/CellLines/70-247_PathHunter_Beta-Arrestin_Assay_for_GPCR_Cell_Lines.pdf']
 };
 var CARDS={
   cell:{label:'Cell'},
@@ -2947,7 +2947,7 @@ var CARDS={
     how:['A stacker hands it an empty 384-well plate.',
          'A cassette dispenses the suspension as the plate indexes through successive well positions.',
          'The carrier brings the seeded plate back out, and the rail arm collects it.'],
-    facts:[['The EL406 measures 42 × 46 × 32 cm (width, depth, height). The stacker is a separate accessory.','agilent406'],
+    facts:[['The EL406 measures 42 \u00d7 46 \u00d7 32 cm (width, depth, height). The stacker is a separate accessory.','agilent406'],
            ['Its peristaltic dispensing cassette has eight tips. The plate indexes beneath it to reach the wells.','agilent406'],
            ['The installed cassette and cell suspension determine which dispensing method can be qualified.']]},
   rail:{reference:'lin',label:'Rail arm',name:'Arm on a linear rail',sub:'UFACTORY xArm 6 on a floor rail',
@@ -2955,8 +2955,8 @@ var CARDS={
          'It carries 1 plate at a time: seeded plates in, read plates out.',
          'This is the bridge between the cells and the assay.'],
     facts:[['xArm 6: 700 mm reach, 5 kg payload, repeatability of 0.1 mm.','xarm'],
-           ['UFACTORY’s own linear motor comes in 700, 1000 and 1500 mm strokes, at up to 1000 mm/s. The rail drawn here is {RAIL} m, so it would be a longer third-party track.','lin']]},
-  inc:{reference:'stx',label:'Incubator',name:'Automated incubator',sub:'LiCONiC STX44 · benchtop',
+           ['UFACTORY\u2019s own linear motor comes in 700, 1000 and 1500 mm strokes, at up to 1000 mm/s. The rail drawn here is {RAIL} m, so it would be a longer third-party track.','lin']]},
+  inc:{reference:'stx',label:'Incubator',name:'Automated incubator',sub:'LiCONiC STX44 \u00b7 benchtop',
     how:['A plate has an assigned storage position while its cells attach.',
          'A handler moves the plate between storage and the low transfer station.',
          'Each plate comes here twice: once for the cells to attach, once for the stimulation.'],
@@ -2969,13 +2969,13 @@ var CARDS={
          'A head with 384 tips adds liquid to every well in 1 pass.',
          'The gripper then returns the plate to the incubator, or hands it to the reader side.'],
     facts:[['1664 x 795 x 903 mm. The deck has 54 tracks and takes up to 9 carriers of 5 plate positions.','star'],
-           ['The enclosure and deck are modeled from Hamilton’s product photos. The moving parts are simplified for the simulation.','starProduct'],
+           ['The enclosure and deck are modeled from Hamilton\u2019s product photos. The moving parts are simplified for the simulation.','starProduct'],
            ['The manual lists a CO-RE 384 Probe Head. It is drawn here as 1 head that covers the whole plate.','star'],
            ['The manual describes a gripper that can place plates outside the deck.','star'],
-           ['This design’s rule: a curve cut off at its top dose starts 64-fold higher on its next plate. One that bends below its lowest dose starts 64-fold lower.']]},
+           ['This design\u2019s rule: a curve cut off at its top dose starts 64-fold higher on its next plate. One that bends below its lowest dose starts 64-fold lower.']]},
   xarm:{reference:'xarmSeries',label:'Plate arm',name:'Plate arm',sub:'UFACTORY xArm 6',
     how:['Takes each plate from the liquid handler to a hotel slot.',
-         'When the wait is over it moves the plate into the reader’s drawer.',
+         'When the wait is over it moves the plate into the reader\u2019s drawer.',
          'After the read it sets the plate on the out nest, ready to leave the cell.'],
     facts:[['700 mm reach, 5 kg payload, 12.5 kg.','xarm']]},
   hotel:{label:'Hotel',name:'Plate hotel',sub:'24 slots in 2 stacks, with a dark cover',
@@ -3016,7 +3016,7 @@ var CTL={
   xarm:[['UFACTORY provides SDKs for its arms. The gripper, taught poses and rail configuration are installation-specific.','xarmSeries'],
         ['Check grip, plate orientation, reach and clearance at both ends of a handoff. The animation illustrates the route.']],
   culture:[['Flask handling, incubation and batch release appear as separate operations in this design.'],
-           ['Record the batch release and confirm the transfer interface with the installed system’s supplier.']],
+           ['Record the batch release and confirm the transfer interface with the installed system\u2019s supplier.']],
   seed:[['Agilent lists the optional LHC software and BioStack accessory for the EL406.','agilent406'],
         ['Select an established dispense method and wait for the carrier to reach its collection position.']],
   lcms:[['Instrument software runs the acquisition sequence and retains the native raw files.'],
@@ -3032,31 +3032,31 @@ var ABOUT='Three deterministic work-cell simulations share a facility view. Inst
 SRC.plPatent=PLASMA.src[0]; SRC.plService=PLASMA.src[1]; SRC.plPeptide=PLASMA.src[2];
 (function(){
   var v=PLASMA.v, t=PLASMA.t, last=t[t.length-1], K=plasmaMarks(), GEN='Generic device: no model is chosen yet, so no public specifications are shown.',
-      volumes='A 1 mM stock in DMSO: '+v.stock+' µL into '+v.plasma+' µL of plasma, then '+v.sample+' µL of each sample into '+v.quench+' µL of quench. These volumes are printed in a public patent.',
+      volumes='A 1 mM stock in DMSO: '+v.stock+' \u00b5L into '+v.plasma+' \u00b5L of plasma, then '+v.sample+' \u00b5L of each sample into '+v.quench+' \u00b5L of quench. These volumes are printed in a public patent.',
       early='The time points up to '+t[5]+' min follow a public service protocol.', late='The '+t[6]+' and '+t[7]+' min points follow a public peptide study.';
   CARDS.plasma={label:'Plasma stability',name:'Plasma stability bench',sub:'4 generic devices and an arm, 1 plate of top hits a run',
-    how:['Plasma at 37 °C, '+t.length+' time points, from '+t[0]+' to '+last+' min.',
+    how:['Plasma at 37 \u00b0C, '+t.length+' time points, from '+t[0]+' to '+last+' min.',
          'A run takes '+K.read+' min to reach the LC-MS, which then reads 384 wells in '+PLT.read+' min.',
          'A new run starts every '+PLT.period+' min, so the LC-MS never queues.'],
     facts:[[volumes,'plPatent'],[early,'plService'],[late,'plPeptide'],
-           ['The 384-well layout, the shaking, quenching straight into a filled plate, the plate spin and every timing of this bench are this page’s own choices.']]};
+           ['The 384-well layout, the shaking, quenching straight into a filled plate, the plate spin and every timing of this bench are this page\u2019s own choices.']]};
   CARDS.pLh={label:'Liquid handler',name:'Liquid handler',sub:'A small open deck with 3 plate positions',
-    how:['Adds '+v.plasma+' µL of plasma, then '+v.stock+' µL of stock, to each well of the incubation plate. The clock starts.',
-         'At '+t.join(', ')+' min it moves '+v.sample+' µL from each well into the quench plate, filled ahead with '+v.quench+' µL of quench.',
+    how:['Adds '+v.plasma+' \u00b5L of plasma, then '+v.stock+' \u00b5L of stock, to each well of the incubation plate. The clock starts.',
+         'At '+t.join(', ')+' min it moves '+v.sample+' \u00b5L from each well into the quench plate, filled ahead with '+v.quench+' \u00b5L of quench.',
          'After the spin it moves the supernatant into the injection plate.'],
-    facts:[[volumes,'plPatent'],[early,'plService'],[late,'plPeptide'],['The 384-well layout and quenching straight into a filled plate are this page’s own choices.'],[GEN]]};
+    facts:[[volumes,'plPatent'],[early,'plService'],[late,'plPeptide'],['The 384-well layout and quenching straight into a filled plate are this page\u2019s own choices.'],[GEN]]};
   CARDS.pShake={label:'Shaker',name:'Shaker',sub:'A heated shaker under the incubation plate',
-    how:['Holds the incubation plate at 37 °C and shakes it.','Runs from minute '+t[0]+' to the last sample at '+last+' min.'],
-    facts:[['Plasma at 37 °C is printed in a public patent.','plPatent'],['The shaking is this page’s own choice.'],[GEN]]};
+    how:['Holds the incubation plate at 37 \u00b0C and shakes it.','Runs from minute '+t[0]+' to the last sample at '+last+' min.'],
+    facts:[['Plasma at 37 \u00b0C is printed in a public patent.','plPatent'],['The shaking is this page\u2019s own choice.'],[GEN]]};
   CARDS.pSeal={label:'Sealer',name:'Sealer',sub:'A small box with a plate slot',
     how:['Seals the quench plate after the last sample, in about '+PLT.seal+' min.','The plate arm brings the plate and takes it on.'],
-    facts:[['The sealing step and its time are this page’s own choices.'],[GEN]]};
+    facts:[['The sealing step and its time are this page\u2019s own choices.'],[GEN]]};
   CARDS.pSpin={label:'Centrifuge',name:'Centrifuge',sub:'A box with a round lid and a rotor',
     how:['Spins the sealed plate, about '+PLT.spin+' min here, to pull the protein down.','With peek on, the rotor shows inside.'],
-    facts:[['The plate spin and its time are this page’s own choices.'],[GEN]]};
+    facts:[['The plate spin and its time are this page\u2019s own choices.'],[GEN]]};
   CARDS.pArm={label:'Plate arm',name:'Plate arm',sub:'A small arm on the plasma bench',
     how:['Carries the quench plate from the deck to the sealer, the centrifuge and back.','Then carries the injection plate to the LC-MS.'],
-    facts:[['Every move and its time are this page’s own choices.'],[GEN]]};
+    facts:[['Every move and its time are this page\u2019s own choices.'],[GEN]]};
 })();
 
 /* ---------- camera, clicks, cards, the run loop ---------- */
@@ -3439,10 +3439,10 @@ function plasmaSide(){
   key='plasma:'+r.run+':'+PB.cur+':'+sideWidth()+themeName;
   if(key!==walkShown){
     walkShown=key; best=r.best; hs=r.hits; per=best>=0?r.per[best]:null;
-    $('wkSideH').textContent='Plasma stability · '+r.n+(r.n===1?' top hit':' top hits');
+    $('wkSideH').textContent='Plasma stability \u00b7 '+r.n+(r.n===1?' top hit':' top hits');
     drawPlasma($('wkPlot'),sideWidth(),176,r);
-    $('wkSideAt').textContent=per?'Position '+(Math.floor(r.bestJ/16)+1)+', change '+(r.bestJ%16+1)+' · most stable of the top hits\n'+
-      Math.round(per.pct[PLASMA.t.length-1])+'% left at '+PLASMA.t[PLASMA.t.length-1]+' min · half-life '+plasmaHalfText(per)+'\nEC50 '+fmtConc(hs.ec[best])+', mean of the 3 assays':
+    $('wkSideAt').textContent=per?'Position '+(Math.floor(r.bestJ/16)+1)+', change '+(r.bestJ%16+1)+' \u00b7 most stable of the top hits\n'+
+      Math.round(per.pct[PLASMA.t.length-1])+'% left at '+PLASMA.t[PLASMA.t.length-1]+' min \u00b7 half-life '+plasmaHalfText(per)+'\nEC50 '+fmtConc(hs.ec[best])+', mean of the 3 assays':
       'No peptide is picomolar in all 3 assays yet.';
     pairs($('wkSideMore'),[['Top hits on this plate',fmt(r.n),true],['Half-life over 240 min',fmt(r.bins[0])],['Half-life 60 to 240 min',fmt(r.bins[1])],
       ['Half-life under 60 min',fmt(r.bins[2])],['Control half-life',plasmaHalfText(r.ctl)],['Run '+plasmaNo(PB.cur)+' on the bench','']]);
@@ -3575,10 +3575,10 @@ function sarText(){
     var q=c.sar.key[j];
     parts.push(ASSAYS[c.assay].label+' '+(!q?'not read yet':(full(q)?fmtConc(c.sar.ec[j]):(q==='weak'?'above tested range':(q==='lower'?'below tested range':(q==='review'?'review curve':'below response threshold'))))));
   });
-  return 'Position '+(a.p+1)+', change '+(a.r+1)+' · '+(!A.user&&k==='all3'?'shared pick · lowest geometric mean EC50':SAR_SAY[k])+(k==='none'?'':'\n'+parts.join(' · '));
+  return 'Position '+(a.p+1)+', change '+(a.r+1)+' \u00b7 '+(!A.user&&k==='all3'?'shared pick \u00b7 lowest geometric mean EC50':SAR_SAY[k])+(k==='none'?'':'\n'+parts.join(' \u00b7 '));
 }
 /* the numbers a screening group reads beside the verdict */
-function qcLine(r){ return 'Z prime '+r.zprime.toFixed(2)+' · signal to background '+r.sb.toFixed(1)+' · control CVs '+r.cvLow.toFixed(1)+'% and '+r.cvHigh.toFixed(1)+'%'; }
+function qcLine(r){ return 'Z prime '+r.zprime.toFixed(2)+' \u00b7 signal to background '+r.sb.toFixed(1)+' \u00b7 control CVs '+r.cvLow.toFixed(1)+'% and '+r.cvHigh.toFixed(1)+'%'; }
 function readText(c){
   var r=c.lastRead;
   return 'Plate '+r.plate+', simulated read. '+(r.pass?'Passed QC.':'Held: nothing on it counts. Its peptides are read again on the next pass.')+'\n'+qcLine(r)+
@@ -3631,7 +3631,7 @@ function potencyBin(m){ return m<1e-10?0:(m<PICK_BELOW?1:(m<1e-8?2:3)); }
    tag = a few words that name the plate. A row whose doses the curves moved gets an arrow, up = it starts higher. */
 function makePlateMap(host,unit){
   var o={a:'ip1',r:2,c:6,tops:null,tag:'',user:false,view:'destination',stock:{r:2,c:0}}, u=unit||11, L=14, Tp=13, cw=L+24*u+1, ch=Tp+16*u+14, ROWS='ABCDEFGHIJKLMNOP',
-      LEG='Cols 1–2 vehicle · 3–12 replicate 1 · 13–22 replicate 2 · 23–24 reference';
+      LEG='Cols 1\u20132 vehicle \u00b7 3\u201312 replicate 1 \u00b7 13\u201322 replicate 2 \u00b7 23\u201324 reference';
   var cv=document.createElement('canvas'), leg=document.createElement('p'), head=document.createElement('p'), src=document.createElement('p'),
       adds=document.createElement('ol'), note=document.createElement('p');
   var views=document.createElement('div');
@@ -3680,7 +3680,7 @@ function makePlateMap(host,unit){
     ctx.textAlign='center'; if(any) ctx.fillText(r,L+12*u,ch-3); else { ctx.fillText(r,L+7*u,ch-3); ctx.fillText(r,L+17*u-3,ch-3); }
     ctx.textAlign='right'; ctx.fillText('reference',cw-1,ch-3);
     markWell(ctx);
-    leg.textContent=(o.tag?o.tag+' · ':'')+LEG+(any?' An arrow marks a row whose doses the curves moved.':'');
+    leg.textContent=(o.tag?o.tag+' \u00b7 ':'')+LEG+(any?' An arrow marks a row whose doses the curves moved.':'');
   }
   function drawSource(ctx,muted){
     var pitch=2*u;
@@ -3697,8 +3697,8 @@ function makePlateMap(host,unit){
       if(selected){ctx.beginPath();ctx.arc(x,y,.47*pitch,0,Math.PI*2);ctx.strokeStyle=cssv('--ink');ctx.lineWidth=1.6;ctx.stroke();}
       if(slot.mark){ctx.fillStyle=slot.kind==='vehicle'?cssv('--ink'):cssv('--paper');ctx.fillText(slot.mark,x,y);}
     }
-    leg.textContent=o.a==='plasma'?'Illustrative 96-well stock layout · 15 hits and one stability control. Blank wells are unused.':
-      'Illustrative 96-well stock layout · 16 peptides, V vehicle, R reference. Blank wells are unused.';
+    leg.textContent=o.a==='plasma'?'Illustrative 96-well stock layout \u00b7 15 hits and one stability control. Blank wells are unused.':
+      'Illustrative 96-well stock layout \u00b7 16 peptides, V vehicle, R reference. Blank wells are unused.';
   }
   /* the quench plate of the plasma stability assay: the time points left to right, PLASMA.rep times; the control row is outlined */
   function drawTime(ctx,muted){
@@ -3714,18 +3714,18 @@ function makePlateMap(host,unit){
     ctx.fillStyle=muted; ctx.textBaseline='alphabetic';
     for(c=0;c<P.rep;c++) ctx.fillText(w,L+(c*nt+nt/2)*u,ch-3);
     markWell(ctx);
-    leg.textContent='Quench plate · 15 top hits, 1 a row: '+nt+' time points, '+P.rep+' times. Row P is the control.';
+    leg.textContent='Quench plate \u00b7 15 top hits, 1 a row: '+nt+' time points, '+P.rep+' times. Row P is the control.';
   }
   function text(){
     if(o.view==='source'){
       var slot=stockSlot(o.a,o.stock.r,o.stock.c);
-      head.textContent='Stock '+wellName(o.stock.r,o.stock.c)+' · '+slot.name; src.textContent=slot.route;
+      head.textContent='Stock '+wellName(o.stock.r,o.stock.c)+' \u00b7 '+slot.name; src.textContent=slot.route;
       adds.replaceChildren(); note.hidden=true;
       if(o.after) o.after(); return;
     }
     var origin=stockWellFor(o.a,o.r,o.c);
     var w=wellInfo(o.a,o.r,o.c,o.tops), n=[w.moved,w.note].filter(Boolean).join(' ');
-    head.textContent='Well '+w.well+' · '+w.what; src.textContent='From stock '+wellName(origin.r,origin.c)+'. '+w.src; fill(adds,w.adds,false); note.textContent=n; note.hidden=!n;
+    head.textContent='Well '+w.well+' \u00b7 '+w.what; src.textContent='From stock '+wellName(origin.r,origin.c)+'. '+w.src; fill(adds,w.adds,false); note.textContent=n; note.hidden=!n;
     if(o.after) o.after();                       /* the words changed size: whoever holds the map can make room */
   }
   function choose(r,c){
@@ -3916,10 +3916,10 @@ var INSTRUMENT_INTERFACES = {
     name: 'Tissue-culture station',
     label: 'Tissue culture',
     documented: 'The model specifies a generic culture station. Its supplier and control interface are open design choices.',
-    backend: "Generic station. PyLabRobot’s ManualOperator can collect a structured human confirmation for a batch handoff.",
+    backend: "Generic station. PyLabRobot\u2019s ManualOperator can collect a structured human confirmation for a batch handoff.",
     mapping: "A signed release for the scanned batch makes it eligible for seeding.",
     backendSources: [
-      ['PyLabRobot · ManualOperator', PLR_SOURCE + 'pylabrobot/manual_operator/operator.py']
+      ['PyLabRobot \u00b7 ManualOperator', PLR_SOURCE + 'pylabrobot/manual_operator/operator.py']
     ],
     action: 'Record the cell batch that the operator has released for seeding.',
     ready: 'The released batch ID and its receiving worklist agree.',
@@ -3932,11 +3932,11 @@ var INSTRUMENT_INTERFACES = {
     name: 'Agilent BioTek EL406',
     label: 'EL406 seeder',
     documented: 'Agilent lists LHC2 computer control and an optional LHC SiLA driver for the EL406. Check which version and option are installed.',
-    backend: "PyLabRobot’s EL406 backend uses FTDI USB and exposes the peristaltic dispenser. Agilent also offers an optional SiLA driver.",
+    backend: "PyLabRobot\u2019s EL406 backend uses FTDI USB and exposes the peristaltic dispenser. Agilent also offers an optional SiLA driver.",
     mapping: "Map the dispense method to the fitted cassette. Pickup waits for method completion and carrier access.",
     backendSources: [
-      ['PyLabRobot · EL406 device', PLR_SOURCE + 'pylabrobot/agilent/biotek/el406/el406.py'],
-      ['PyLabRobot · Peristaltic dispenser', PLR_SOURCE + 'pylabrobot/agilent/biotek/el406/peristaltic_dispenser.py']
+      ['PyLabRobot \u00b7 EL406 device', PLR_SOURCE + 'pylabrobot/agilent/biotek/el406/el406.py'],
+      ['PyLabRobot \u00b7 Peristaltic dispenser', PLR_SOURCE + 'pylabrobot/agilent/biotek/el406/peristaltic_dispenser.py']
     ],
     action: 'Request an approved dispense method for the scanned plate.',
     ready: 'Match the method and plate to the worklist. Confirm the carrier is ready.',
@@ -3951,11 +3951,11 @@ var INSTRUMENT_INTERFACES = {
     name: 'Hamilton Microlab STAR',
     label: 'Hamilton STAR',
     documented: 'Hamilton describes a REST API in current VENUS software, with activity status, run logs and error details. Verify the installed version and its supported operations.',
-    backend: "PyLabRobot’s STAR-family driver connects over USB. Its bundled 384-head configuration uses simulated defaults.",
+    backend: "PyLabRobot\u2019s STAR-family driver connects over USB. Its bundled 384-head configuration uses simulated defaults.",
     mapping: "Translate source and destination wells into deck positions for the fitted head. Link the method trace to both plate IDs.",
     backendSources: [
-      ['PyLabRobot · STAR driver', PLR_SOURCE + 'pylabrobot/hamilton/star/driver/master.py'],
-      ['PyLabRobot · 384-head recording limits', PLR_SOURCE + 'pylabrobot/hamilton/star/driver/recordings/README.md']
+      ['PyLabRobot \u00b7 STAR driver', PLR_SOURCE + 'pylabrobot/hamilton/star/driver/master.py'],
+      ['PyLabRobot \u00b7 384-head recording limits', PLR_SOURCE + 'pylabrobot/hamilton/star/driver/recordings/README.md']
     ],
     action: 'Request a reviewed VENUS method for the source and destination plate IDs.',
     ready: 'Confirm the method version, deck assignment and both plate IDs.',
@@ -3973,8 +3973,8 @@ var INSTRUMENT_INTERFACES = {
     backend: "PyLabRobot lists the STX44_IC variant. Its experimental serial backend can store and retrieve plates and check handler readiness.",
     mapping: "Translate the slot ID into its cassette address. Retrieval requires a ready handler and confirmed plate presence at the tray.",
     backendSources: [
-      ['PyLabRobot · ExperimentalLiconicBackend', PLR_SOURCE + 'pylabrobot/legacy/storage/liconic/liconic_backend.py'],
-      ['PyLabRobot · STX44 variants', PLR_SOURCE + 'pylabrobot/legacy/storage/liconic/constants.py']
+      ['PyLabRobot \u00b7 ExperimentalLiconicBackend', PLR_SOURCE + 'pylabrobot/legacy/storage/liconic/liconic_backend.py'],
+      ['PyLabRobot \u00b7 STX44 variants', PLR_SOURCE + 'pylabrobot/legacy/storage/liconic/constants.py']
     ],
     action: 'Request storage or retrieval for one plate and one assigned slot.',
     ready: 'Confirm slot ownership, transfer-station availability and handler readiness.',
@@ -3990,10 +3990,10 @@ var INSTRUMENT_INTERFACES = {
     name: 'Passive plate hotel',
     label: 'Plate hotel',
     documented: 'The modeled hotel is a passive rack. The scheduler owns slot reservations and dwell timers.',
-    backend: "Passive storage. Represent each nest with PyLabRobot’s ResourceHolder. Software records the claimed occupant.",
+    backend: "Passive storage. Represent each nest with PyLabRobot\u2019s ResourceHolder. Software records the claimed occupant.",
     mapping: "Confirmed placement in a numbered nest starts its timer. Confirmed pickup frees the nest.",
     backendSources: [
-      ['PyLabRobot · ResourceHolder', PLR_SOURCE + 'pylabrobot/resources/resource_holder.py']
+      ['PyLabRobot \u00b7 ResourceHolder', PLR_SOURCE + 'pylabrobot/resources/resource_holder.py']
     ],
     action: 'Reserve a slot for the plate and start its hold after placement.',
     ready: 'Confirm the slot is empty and the arm has access.',
@@ -4006,10 +4006,10 @@ var INSTRUMENT_INTERFACES = {
     name: 'UFACTORY xArm 6 plate arm',
     label: 'xArm 6',
     documented: 'UFACTORY supplies an xArm SDK with robot-state and error notifications. Grip and plate-presence evidence depend on the installed end effector and nest.',
-    backend: "PyLabRobot’s XArm6 wraps the UFACTORY SDK for arm movement and gripper actions.",
+    backend: "PyLabRobot\u2019s XArm6 wraps the UFACTORY SDK for arm movement and gripper actions.",
     mapping: "Translate nest IDs into taught poses. After release, destination occupancy confirms the handoff.",
     backendSources: [
-      ['PyLabRobot · XArm6 device', PLR_SOURCE + 'pylabrobot/ufactory/xarm6/xarm6.py']
+      ['PyLabRobot \u00b7 XArm6 device', PLR_SOURCE + 'pylabrobot/ufactory/xarm6/xarm6.py']
     ],
     action: 'Request a qualified pick and place between two taught nests.',
     ready: 'Reserve the destination and confirm arm readiness, a clear path and the source plate.',
@@ -4027,8 +4027,8 @@ var INSTRUMENT_INTERFACES = {
     backend: "Arm precedent only. Reuse XArm6 for the arm. The audited PyLabRobot device list has no matching driver for the modeled longer track.",
     mapping: "Translate station IDs into positions on the homed rail. Confirm arrival before the arm starts its handoff.",
     backendSources: [
-      ['PyLabRobot · XArm6 device', PLR_SOURCE + 'pylabrobot/ufactory/xarm6/xarm6.py'],
-      ['PyLabRobot · Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
+      ['PyLabRobot \u00b7 XArm6 device', PLR_SOURCE + 'pylabrobot/ufactory/xarm6/xarm6.py'],
+      ['PyLabRobot \u00b7 Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
     ],
     action: 'Reserve a transfer route and request travel to a taught station.',
     ready: 'Confirm arm and rail readiness, the travel reference and access to the destination.',
@@ -4047,8 +4047,8 @@ var INSTRUMENT_INTERFACES = {
     backend: "Same-vendor precedent. PyLabRobot implements CLARIOstar. For PHERAstar FSX, use the installed BMG interface and its supported read methods.",
     mapping: "Map the assay to its read method, then match exported channels and well positions to the plate ID.",
     backendSources: [
-      ['PyLabRobot · CLARIOstar device', PLR_SOURCE + 'pylabrobot/bmg_labtech/clariostar/device.py'],
-      ['PyLabRobot · Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
+      ['PyLabRobot \u00b7 CLARIOstar device', PLR_SOURCE + 'pylabrobot/bmg_labtech/clariostar/device.py'],
+      ['PyLabRobot \u00b7 Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
     ],
     action: 'Request the approved read method for the scanned plate.',
     ready: 'Confirm the reader is available, the plate is seated and the method matches the run.',
@@ -4064,11 +4064,11 @@ var INSTRUMENT_INTERFACES = {
     name: 'Shared LC-MS bench',
     label: 'LC-MS bench',
     documented: 'The hall specifies a generic analytical bench. As one vendor example, Waters MassLynx sample lists associate sample positions and acquisition methods with raw filenames.',
-    backend: "No matching acquisition driver in the audited catalog. PyLabRobot’s Plate can represent sample positions. The instrument workstation owns acquisition.",
+    backend: "No matching acquisition driver in the audited catalog. PyLabRobot\u2019s Plate can represent sample positions. The instrument workstation owns acquisition.",
     mapping: "Link the aliquot well and method to the completed injection and its raw file.",
     backendSources: [
-      ['PyLabRobot · Plate resource', PLR_SOURCE + 'pylabrobot/resources/plate.py'],
-      ['PyLabRobot · Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
+      ['PyLabRobot \u00b7 Plate resource', PLR_SOURCE + 'pylabrobot/resources/plate.py'],
+      ['PyLabRobot \u00b7 Device catalog', PLR_SOURCE + 'docs/_static/devices.json']
     ],
     action: 'Hand off the labeled aliquot plate and a reviewed injection sequence to the acquisition workstation.',
     ready: 'Match aliquot IDs and positions to the sequence, its methods and analytical controls.',
@@ -4083,10 +4083,10 @@ var INSTRUMENT_INTERFACES = {
     name: 'Orchestrator desk',
     label: 'Orchestrator',
     documented: 'The modeled desk displays three independent workcell schedules. A physical installation would need a workstation adapter for each instrument.',
-    backend: "Software precedent. PyLabRobot’s EventBus publishes in-process events with sequence, time and context. The hall would need a durable run record across workstations.",
+    backend: "Software precedent. PyLabRobot\u2019s EventBus publishes in-process events with sequence, time and context. The hall would need a durable run record across workstations.",
     mapping: "Match acknowledgment and completion to the command ID. An uncertain outcome keeps the resource reserved.",
     backendSources: [
-      ['PyLabRobot · EventBus and PLREvent', PLR_SOURCE + 'pylabrobot/events/bus.py']
+      ['PyLabRobot \u00b7 EventBus and PLREvent', PLR_SOURCE + 'pylabrobot/events/bus.py']
     ],
     action: 'Record the run, plate, command and reserved resources before dispatch.',
     ready: 'The preceding task has completed and the required resources are available.',
@@ -4139,7 +4139,7 @@ function benchmarkSchedule(rate, stops) {
   };
 }
 
-/* Recalculate gate eligibility from the actual raw control wells, independently of the model’s pass flag. */
+/* Recalculate gate eligibility from the actual raw control wells, independently of the model's pass flag. */
 function benchmarkControlGate(read) {
   function stats(columns) {
     var values=[];
@@ -4203,7 +4203,7 @@ function runBenchmarkTasks() {
   var totalPlateReads=assayNames.length*SAR_POS;
   tasks.push({
     id:'held',task:'Exclude held plates',rule:'Exclude every row on independently failed plates. Keep the repeat range intact.',
-    input:'Read plates 1–30 in each cell. Recompute Z prime (minimum 0.5) and each control CV (maximum 20%) from the 32 vehicle and 32 reference wells.',
+    input:'Read plates 1\u201330 in each cell. Recompute Z prime (minimum 0.5) and each control CV (maximum 20%) from the 32 vehicle and 32 reference wells.',
     pass:heldRows>0&&excluded===heldRows&&gateMismatches===0,
     observed:excluded+' of '+heldRows+' held rows excluded. '+gateMismatches+' gate disagreements.',
     denominators:{plateReads:totalPlateReads,heldPlates:heldPlates.length,heldRows:heldRows},
@@ -4219,7 +4219,7 @@ function runBenchmarkTasks() {
     observed:adaptiveHits+' of '+changed+' recovered with adjusted doses. '+fixedHits+' of '+changed+' with fixed doses.',
     denominators:{selectedRows:changed,firstPassRows:totalPlateReads*PLATE_ROWS,repeatBudgetPerArm:changed},
     metrics:{adjustedCorrect:adaptiveHits,fixedCorrect:fixedHits,example:example},
-    evidence:'A recovery requires an accepted fit within twofold of the generator’s hidden EC50 and a true upper response ≥0.5. Failed repeat plates still count in the denominator.'+
+    evidence:'A recovery requires an accepted fit within twofold of the generator\u2019s hidden EC50 and a true upper response \u22650.5. Failed repeat plates still count in the denominator.'+
       (example?' Inspect '+example.assay+' plates '+example.sourcePlate+' and '+example.repeatPlate+', row '+example.row+'.':'')
   });
   var candidates=SAR_POS*PLATE_ROWS, tp=0,fp=0,fn=0,tn=0,selected=[];
@@ -4230,16 +4230,16 @@ function runBenchmarkTasks() {
   }
   var precision=tp+fp?tp/(tp+fp):0, recall=tp+fn?tp/(tp+fn):0;
   tasks.push({
-    id:'concordance',task:'Find shared picomolar activity',rule:'Reach ≥90% precision and ≥50% recall on first-pass three-assay picks.',
-    input:'All '+candidates+' peptide IDs on plates 1–30 in each assay. A held or incomplete result contributes no pick.',
+    id:'concordance',task:'Find shared picomolar activity',rule:'Reach \u226590% precision and \u226550% recall on first-pass three-assay picks.',
+    input:'All '+candidates+' peptide IDs on plates 1\u201330 in each assay. A held or incomplete result contributes no pick.',
     pass:precision>=0.9&&recall>=0.5,observed:tp+' of '+(tp+fp)+' calls correct. '+tp+' of '+(tp+fn)+' true shared hits recovered.',
     denominators:{candidates:candidates,called:tp+fp,trueSharedHits:tp+fn},
     metrics:{truePositive:tp,falsePositive:fp,falseNegative:fn,trueNegative:tn,precision:precision,recall:recall,calledIds:selected},
-    evidence:'The hidden reference requires nominal EC50 <1 nM and maximum response ≥0.5 in each assay. Precision '+(100*precision).toFixed(1)+'%, recall '+(100*recall).toFixed(1)+'%.'
+    evidence:'The hidden reference requires nominal EC50 <1 nM and maximum response \u22650.5 in each assay. Precision '+(100*precision).toFixed(1)+'%, recall '+(100*recall).toFixed(1)+'%.'
   });
-  return {edition:'World E1 · STX44',scope:'E1 criteria. Each cell has one STX44 with 44 nominal 17 mm plate slots. Results use simulated plates and assay signals.',tasks:tasks,
+  return {edition:'World E1 \u00b7 STX44',scope:'E1 criteria. Each cell has one STX44 with 44 nominal 17 mm plate slots. Results use simulated plates and assay signals.',tasks:tasks,
     passed:tasks.filter(function(task){return task.pass;}).length,total:tasks.length,
-    reproducibility:'Cell clocks start at zero. Source positions 1–30, plate IDs 1–60. Well noise uses the ordinal plate ID × 2654435761 plus assay salt (IP-1 11, cAMP 97, β-arrestin 53). Hidden peptide traits use independent position and assay seeds.'};
+    reproducibility:'Cell clocks start at zero. Source positions 1\u201330, plate IDs 1\u201360. Well noise uses the ordinal plate ID \u00d7 2654435761 plus assay salt (IP-1 11, cAMP 97, \u03b2-arrestin 53). Hidden peptide traits use independent position and assay seeds.'};
 }
 function benchmarkRecovered(ec,truth) {
   return ec!==null&&Number.isFinite(ec)&&truth.eff>=0.5&&Math.abs(Math.log2(ec/truth.ec50))<=1;
@@ -4262,7 +4262,7 @@ function mountWorldBenchmark(element) {
   function show() {
     var report=runWorldBenchmark();
     result.textContent=report.passed+' of '+report.total+' tasks pass';
-    scope.textContent=report.edition+' · Fixed inputs';
+    scope.textContent=report.edition+' \u00b7 Fixed inputs';
     cases.textContent='';
     report.tasks.forEach(function(task){
       var block=item('details',cases); block.setAttribute('data-verdict',task.pass?'pass':'fail');
@@ -4275,7 +4275,7 @@ function mountWorldBenchmark(element) {
     inputs.textContent=report.scope+' Each task has one vote. '+report.reproducibility+' This local evaluation borrows the task-and-verifier structure from SciUniverse. Its results apply to this simulation.';
     rerun.disabled=false;
   }
-  rerun.addEventListener('click',function(){rerun.disabled=true; result.textContent='Running evaluation…'; requestAnimationFrame(show);});
+  rerun.addEventListener('click',function(){rerun.disabled=true; result.textContent='Running evaluation\u2026'; requestAnimationFrame(show);});
   show();
 }
 
@@ -4321,7 +4321,7 @@ function harnessSources(parent,sources){
 function renderHarnessRehearsal(host,key){
   host.replaceChildren();
   var task=harnessRun.tasks[key], state=task?task.state:'ready';
-  var outcomes={request:'Accepted · resource reserved',complete:'Completed · resource released',lose:'Reply missing · resource held',reconcile:'Completion reconciled · resource released'};
+  var outcomes={request:'Accepted \u00b7 resource reserved',complete:'Completed \u00b7 resource released',lose:'Reply missing \u00b7 resource held',reconcile:'Completion reconciled \u00b7 resource released'};
   var actions={ready:[['request','Send simulated request']],accepted:[['complete','Receive completion'],['lose','Simulate missing reply']],unresolved:[['reconcile','Confirm completion after review']]};
   if(key!=='hub'){
     var buttons=harnessElement('div','harnessActions');
@@ -4339,7 +4339,7 @@ function renderHarnessRehearsal(host,key){
   if(state==='unresolved') host.appendChild(harnessElement('p','harnessEmpty',INSTRUMENT_INTERFACES[key].hold));
   var log=harnessElement('ol','harnessLog');log.tabIndex=-1;log.setAttribute('aria-label','Shared simulated run record');
   harnessRun.events.forEach(function(ev){
-    var item=harnessElement('li','',ev.task+' · '+ev.subject+' · '+outcomes[ev.action]+(ev.evidence?' · '+ev.evidence:''));
+    var item=harnessElement('li','',ev.task+' \u00b7 '+ev.subject+' \u00b7 '+outcomes[ev.action]+(ev.evidence?' \u00b7 '+ev.evidence:''));
     var time=harnessElement('time','',ev.at.slice(11,19)+' UTC'); time.dateTime=ev.at;
     item.prepend(time);log.appendChild(item);
   });
@@ -4650,7 +4650,7 @@ function drawSchematic(view,device){
       row.className='schemaLane';name.className='schemaLaneName';name.textContent=ASSAYS[a].label;
       row.appendChild(name);field.appendChild(row);
       schemaStations.forEach(function(station){
-        var k=station[0], label=station[1], heading=ASSAYS[a].label+' · '+label;
+        var k=station[0], label=station[1], heading=ASSAYS[a].label+' \u00b7 '+label;
         schemaButton(row,k,label,heading,function(b){schemaInfo(a,k,heading,CARDS[k].sub,b);});
       });
     });
@@ -4664,7 +4664,7 @@ function drawSchematic(view,device){
     method.steps.forEach(function(step,index){
       var li=document.createElement('li'), key=step.at;
       var label=schemaActions[step.role]||(key==='culture'?'Release cells':'QC decision');
-      function pick(b){schemaInfo(view,key,label+' · '+(CARDS[key]?CARDS[key].label:'Plate quality'),stepLine(step),b);}
+      function pick(b){schemaInfo(view,key,label+' \u00b7 '+(CARDS[key]?CARDS[key].label:'Plate quality'),stepLine(step),b);}
       route.appendChild(li);
       var b=schemaButton(li,key,label,'Step '+(index+1)+', '+label,pick);
       if(index===0) pick(b);
@@ -4724,7 +4724,7 @@ var WALK=[
   {ch:CH_A,loop:7,t:"Potency curves",l:"A synthetic pick needs an accepted curve with a bracketed EC50 below 1 nM.",v:'reader',cell:0,stage:0,side:'potency'},
   {ch:CH_A,loop:8,t:"Dose range retest",l:"A curve cut off at either end can shift the next dose range up to 64-fold.",v:'star',cell:0,stage:0,side:'redo'},
   {ch:CH_3,t:"cAMP timing",l:ASSAYS.camp.readout,v:'hotel',cell:1,stage:0,side:'proto'},
-  {ch:CH_3,t:"β-arrestin readout",l:ASSAYS.arr.readout,v:'cell',cell:2,stage:0,side:'proto'},
+  {ch:CH_3,t:"\u03b2-arrestin readout",l:ASSAYS.arr.readout,v:'cell',cell:2,stage:0,side:'proto'},
   {ch:CH_3,t:"Cross-assay SAR",l:"Select a square to compare one peptide across three simulated assays.",v:'hall',stage:0,side:'sar'},
 ];
 var preWalkCutaway=false, walkI=0, walkInst=null, pmWalk=null, pmExec=null, CALLS={}, walkShown='', REDO=null, EX={box:null,k:0,R:null,now:[],plate:-1,out:null};
@@ -4770,7 +4770,7 @@ function execLine(cls,a,tag){
 }
 function execCall(q,who,say,small){
   var w=document.createElement('span'), m;
-  w.className='w'; w.textContent=who+' · '; q.appendChild(w); q.appendChild(document.createTextNode(say));
+  w.className='w'; w.textContent=who+' \u00b7 '; q.appendChild(w); q.appendChild(document.createTextNode(say));
   if(small){ m=document.createElement('small'); m.textContent=small; q.appendChild(m); }
 }
 function execOn(k){ if(!EX.box) execMake(); EX.box.hidden=false; EX.methods.open=false; $('wkSide').classList.add('wide'); execShow(k); }
@@ -4781,7 +4781,7 @@ function execShowPlasma(){
   function say(t){ EX.cap.appendChild(document.createTextNode(t)); }
   EX.summary.textContent='Planned method and sources';
   EX.k='plasma'; EX.R=null; EX.now=[]; EX.plate=-1;
-  $('wkSideH').textContent='Worklist · '+P.label;
+  $('wkSideH').textContent='Worklist \u00b7 '+P.label;
   execPressed(CELLS.length); pmExec.set('plasma');
   EX.rows.textContent='';
   q=execLine('h','Protocol step'); q.textContent='Modeled tasks';
@@ -4796,7 +4796,7 @@ function execShowPlasma(){
   EX.cap.appendChild(lk(0)); say('); the time points to 120 min, the internal standard, the control and the reported values (');
   EX.cap.appendChild(lk(1)); say('); 180 and 240 min, triplicates and the water dilution (');
   EX.cap.appendChild(lk(2)); say('). Peptide recovery depends on the analyte and extraction method (');
-  EX.cap.appendChild(lk(3)); say('). The 50 µM incubation comes from a qualitative MALDI method. This LC-MS/MS application needs its own recovery, solvent-tolerance and sample-volume checks. Include analytical blanks and QCs in the injection sequence.');
+  EX.cap.appendChild(lk(3)); say('). The 50 \u00b5M incubation comes from a qualitative MALDI method. This LC-MS/MS application needs its own recovery, solvent-tolerance and sample-volume checks. Include analytical blanks and QCs in the injection sequence.');
   execFit(true);
 }
 function execShow(k){
@@ -4805,14 +4805,14 @@ function execShow(k){
   c=CELLS[k]; a=c.assay; L=callsOf(a); R=execRows(a,L);
   EX.summary.textContent='Worklist and results';
   EX.k=k; EX.R=R; EX.now=[]; EX.plate=-1;
-  $('wkSideH').textContent='Worklist · '+ASSAYS[a].label;
+  $('wkSideH').textContent='Worklist \u00b7 '+ASSAYS[a].label;
   execPressed(k);
   EX.rows.textContent='';
   q=execLine('h','Protocol step'); q.textContent='Modeled tasks'; q.nextSibling.textContent='Plates now';
   execCall(execLine('io',CELL_IO.inStep,'Input'),CELL_IO.inWho,CELL_IO.inCall,CELL_IO.inNote);
   R.forEach(function(r){
     var x=L[r.main], q=execLine('',stepLine(r.step)), li=q.parentNode;
-    execCall(q,CARDS[x.at].label,x.say,x.hold?'':(x.ahead?' · made ahead':(r.moves?' + '+r.moves+(r.moves===1?' plate move':' plate moves'):'')));
+    execCall(q,CARDS[x.at].label,x.say,x.hold?'':(x.ahead?' \u00b7 made ahead':(r.moves?' + '+r.moves+(r.moves===1?' plate move':' plate moves'):'')));
     EX.now.push(x.ahead?q.lastChild:li.lastChild);          /* a step made ahead counts in its note: plates ready, not plates in the step */
     li.addEventListener('pointerenter',function(){ press(k+':'+x.at); });        /* point at a step: its instrument lights up in the hall */
     li.addEventListener('pointerleave',function(){ press(null); });
@@ -4840,7 +4840,7 @@ function execLive(){
   if(simT+c.dt>=c.E.nextSeed()-c.E.cfg.tSeed) n[0]++;                 /* the plate being seeded is not in the schedule yet */
   for(i=0;i<L.length;i++) if(L[i].ahead) n[i]=c.E.prepReady();        /* dilution plates made ahead and ready */
   for(i=0;i<R.length;i++){ v=0; for(j=0;j<R[i].lines.length;j++) v+=n[R[i].lines[j]];
-    key=L[R[i].main].ahead?' · made ahead, '+v+' ready':(v?String(v):'');            /* dilution plates made ahead: how many are ready */
+    key=L[R[i].main].ahead?' \u00b7 made ahead, '+v+' ready':(v?String(v):'');            /* dilution plates made ahead: how many are ready */
     if(EX.now[i].textContent!==key) EX.now[i].textContent=key; }
   /* the last plate of this cell whose curves count: its own doses on the map, and what its curves give back */
   S=c.lastGood||c.lastSum; key=S?S.plate:0;
@@ -4864,7 +4864,7 @@ function sideWidth(){ return clamp(($('wkSide').clientWidth||340)-34,180,306); }
 function walkCaption(s,i){
   var l=typeof s.l==='function'?s.l():s.l, loop=$('wkLoop'), k;
   $('schematicToggle').textContent=s.ch===CH_R||s.side==='tools'?'Instrument harness':'Schematic';
-  $('wkCh').textContent='Simulation · '+s.ch; $('wkT').textContent=s.t;
+  $('wkCh').textContent='Simulation \u00b7 '+s.ch; $('wkT').textContent=s.t;
   $('wkL').textContent=l||''; $('wkL').hidden=!l;
   $('wkList').hidden=!s.list; if(s.list) fill($('wkList'),s.list,false);
   loop.hidden=s.loop===undefined;
@@ -4904,19 +4904,19 @@ function walkSide(s){
       mountWorldBenchmark($('wkBenchmark')); break;
     case 'ctl': H.textContent='Controller and handoff'; list.hidden=false; fill(list,CTL[s.v]||[],true); break;
     case 'tools': H.textContent='Task states'; list.hidden=false; fill(list,CTL.hub,true); break;
-    case 'design': H.textContent='Input plate map · '+A.label; $('wkPmap').hidden=false; pmWalk.set(c.assay); pmWalk.setView('source');
-      cap.hidden=false; cap.textContent=SAR_POS+' plates · '+fmt(SAR_POS*16)+' peptides'; break;
+    case 'design': H.textContent='Input plate map \u00b7 '+A.label; $('wkPmap').hidden=false; pmWalk.set(c.assay); pmWalk.setView('source');
+      cap.hidden=false; cap.textContent=SAR_POS+' plates \u00b7 '+fmt(SAR_POS*16)+' peptides'; break;
     case 'proto': H.textContent=A.kit; list.hidden=false; cap.hidden=false; protoInto(list,cap,c.assay); break;
     case 'exec': execOn(c.i); break;
-    case 'read': H.textContent=A.label+' · plate QC'; $('wkMap').hidden=$('wkSideAt').hidden=$('wkPlot').hidden=more.hidden=cap.hidden=false;
+    case 'read': H.textContent=A.label+' \u00b7 plate QC'; $('wkMap').hidden=$('wkSideAt').hidden=$('wkPlot').hidden=more.hidden=cap.hidden=false;
       plotLabel('Z prime of the last plates read in this cell, against the gate at 0.5'); break;
-    case 'potency': H.textContent='Potency · '+A.label; $('wkPlot').hidden=false; more.hidden=false; cap.hidden=false;
+    case 'potency': H.textContent='Potency \u00b7 '+A.label; $('wkPlot').hidden=false; more.hidden=false; cap.hidden=false;
       plotLabel('Dose-response curves of the 16 peptides on 1 plate'); break;
-    case 'redo': H.textContent=A.label+' · retest'; $('wkPlot').hidden=$('wkSideAt').hidden=more.hidden=cap.hidden=false;
+    case 'redo': H.textContent=A.label+' \u00b7 retest'; $('wkPlot').hidden=$('wkSideAt').hidden=more.hidden=cap.hidden=false;
       plotLabel('1 peptide: the curve its first plate gave, and the curve after its doses moved'); break;
     case 'plasma': plasmaBegin(simT); H.textContent='Plasma stability'; $('wkPlot').hidden=$('wkSideAt').hidden=more.hidden=cap.hidden=false;
       plotLabel('Percent left in plasma over 240 minutes: 1 line per top hit, and the control'); break;
-    case 'sar': H.textContent='SAR · three assays'; $('wkMap').hidden=false; $('wkSideAt').hidden=false; list.hidden=false; list.className='next sar'; cap.hidden=false; break;
+    case 'sar': H.textContent='SAR \u00b7 three assays'; $('wkMap').hidden=false; $('wkSideAt').hidden=false; list.hidden=false; list.className='next sar'; cap.hidden=false; break;
   }
   walkLive();
 }
@@ -4955,7 +4955,7 @@ function walkEvidence(kind,c){
     drawMap($('wkMap'),plateRead,Math.floor(sideWidth()/24)); $('wkSideAt').textContent=qcLine(plateRead);
     drawRun($('wkPlot'),sideWidth(),84,c.zs.slice(-RUN_N),c.qcFlags.slice(-RUN_N)); m=msrOf(S.q.n,S.q.sd,S.q.sdd);
     pairs($('wkSideMore'),[['Plates passing QC',fmt(c.passN)+' / '+fmt(c.zs.length)],['Minimum significant ratio (replicates)',m===null?'pending':m.toFixed(1)]]);
-    cap.textContent='Simulated plate '+plateRead.plate+' · '+(plateRead.pass?'passed':'held')+'. Hollow points mark held plates.';
+    cap.textContent='Simulated plate '+plateRead.plate+' \u00b7 '+(plateRead.pass?'passed':'held')+'. Hollow points mark held plates.';
     srcLink(cap,'agm');
   } else if(kind==='potency'){
     drawPlot($('wkPlot'),sideWidth(),170,g);
@@ -4963,7 +4963,7 @@ function walkEvidence(kind,c){
     rows=[['Peptides with accepted potencies',fmt(n)+' of '+fmt(SAR_POS*16),true]]; BIN_TEXT.forEach(function(t,k){ rows.push([t,fmt(bins[k])]); });
     pairs($('wkSideMore'),rows);
     picks=[]; best=-1; for(i=0;i<16;i++) if(g.next[i]==='pick'){ picks.push(i); if(best<0||g.fits[i].ec50<g.fits[best].ec50) best=i; }
-    cap.textContent='Synthetic plate '+g.plate+' · '+picks.length+' of 16 below 1 nM.'+
+    cap.textContent='Synthetic plate '+g.plate+' \u00b7 '+picks.length+' of 16 below 1 nM.'+
       (picks.length?' Lowest EC50 '+fmtConc(g.fits[best].ec50)+' (peptide '+(best+1)+').':'');
   } else if(kind==='redo'){
     n=0; m=0; d=0; for(i=0;i<S.cut.length;i++) if(S.cut[i]){ n++; if(full(S.key[i])) m++; else if(S.key[i]==='drop') d++; }
@@ -4973,7 +4973,7 @@ function walkEvidence(kind,c){
       if(!REDO||REDO.key!==key) REDO={key:key,a:summarize(simulateRead(c.assay,ex.before)),b:summarize(simulateRead(c.assay,ex.after))};
       fa=REDO.a.fits[ex.row]; fb=REDO.b.fits[ex.row];
       drawRedo($('wkPlot'),sideWidth(),176,fa,fb);
-      $('wkSideAt').textContent='Position '+(REDO.a.pos+1)+', change '+(ex.row+1)+' · EC50 '+fmtConc(fb.ec50)+' on retest';
+      $('wkSideAt').textContent='Position '+(REDO.a.pos+1)+', change '+(ex.row+1)+' \u00b7 EC50 '+fmtConc(fb.ec50)+' on retest';
       rows.push(['Plate '+ex.before+': '+fmtConc(fa.dmin)+' to '+fmtConc(fa.dmax),'cut off']);
       rows.push(['Plate '+ex.after+': '+fmtConc(fb.dmin)+' to '+fmtConc(fb.dmax),'full curve']);
     } else {
@@ -4982,10 +4982,10 @@ function walkEvidence(kind,c){
     rows.push(['Truncated curves',fmt(n),true]); rows.push(['Bracketed on retest',fmt(m)]);
     rows.push(['Below the response criterion',fmt(d)]); rows.push(['Unresolved or pending',fmt(n-m-d)]);
     pairs($('wkSideMore'),rows);
-    cap.textContent='Synthetic retest · Top dose shifts up or down by '+REDO_STEP+'×, within '+fmtConc(TOP_MIN)+' to '+fmtConc(TOP_MAX)+'.';
+    cap.textContent='Synthetic retest \u00b7 Top dose shifts up or down by '+REDO_STEP+'\u00d7, within '+fmtConc(TOP_MIN)+' to '+fmtConc(TOP_MAX)+'.';
   } else {
     drawSar($('wkMap'),A,sideWidth()); $('wkSideAt').textContent=sarText(); fillCounts($('wkSideList'),A.n,SAR_KEYS,sarSwatch,SAR_TEXT);
-    cap.textContent=SAR_POS+' positions × 16 changes · '+fmt(SAR_POS*16)+' synthetic peptides.';
+    cap.textContent=SAR_POS+' positions \u00d7 16 changes \u00b7 '+fmt(SAR_POS*16)+' synthetic peptides.';
   }
 }
 function walkRedraw(){ walkShown=''; if(pmWalk) pmWalk.redraw(); if(pmExec) pmExec.redraw(); if(walking) walkLive(); }
@@ -5010,7 +5010,7 @@ function walkGo(i,jump){
   $('wkReplay').hidden=!replay;
   if(replay){
     var elapsed=Math.floor(replay.since/60);
-    $('wkReplay').textContent='IP-1 · Plate '+replay.plate+' · '+Math.floor(elapsed/60)+'h '+(elapsed%60)+'m from seeding';
+    $('wkReplay').textContent='IP-1 \u00b7 Plate '+replay.plate+' \u00b7 '+Math.floor(elapsed/60)+'h '+(elapsed%60)+'m from seeding';
   }
   walkCaption(s,i);
   if(replay&&s.side==='design'){

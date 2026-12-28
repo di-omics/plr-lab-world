@@ -22,7 +22,7 @@ export const VIEWS = {
   workcell: { label: 'Workcell', position: [-1.8, 3.2, 18.1], target: [-5.4, .95, 15.5], fov: 48, cutaway: 'interior', exposure: .72 },
   follow: { label: 'Follow a plate', follow: true, fov: 44, cutaway: 'interior', exposure: .72 },
   cells: { label: 'Cell factory', position: [0, 6.0, 24.05], target: [0, 1.0, 35], fov: 56, cutaway: 'interior', exposure: .72 },
-  lcms: { label: 'Stability & LC–MS', position: [7.0, 2.5, -22.9], target: [-1.5, .9, -28.6], fov: 58, cutaway: 'interior', exposure: .72 }
+  lcms: { label: 'Stability & LC\u2013MS', position: [7.0, 2.5, -22.9], target: [-1.5, .9, -28.6], fov: 58, cutaway: 'interior', exposure: .72 }
 };
 
 // Named film moves: keyframes of target, distance, azimuth, elevation (degrees) and fov.

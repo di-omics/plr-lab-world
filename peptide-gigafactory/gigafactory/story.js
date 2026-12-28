@@ -35,7 +35,7 @@ export function buildStory({ at, end, robot, workcell }) {
     e(at('seed') + 8.4, 'Rail arm', `Took ${PLATE_ID} from the seeder carrier.`, 'info'),
     e(at('load-incubator') + 0.2, 'Incubator', `Transfer nest reserved for ${PLATE_ID}.`, 'ok', 'Reserve'),
     e(at('load-incubator') + 1.4, 'Incubator', 'Plate seated on the nest, barcode read by the incubator, accepted. Rail arm released.', 'ok', 'Accept'),
-    e(at('incubate') + 1.0, 'Incubator', 'Incubating 16 h at 37 °C, 5% CO₂ (shown time-compressed). Clock started.', 'info'),
+    e(at('incubate') + 1.0, 'Incubator', 'Incubating 16 h at 37 \u00b0C, 5% CO\u2082 (shown time-compressed). Clock started.', 'info'),
     e(at('to-liquid-handler') + 0.4, 'Liquid handler', `Deck position reserved; ${PLATE_ID} clock inside its window.`, 'ok', 'Check fit'),
     e(at('to-liquid-handler') + 2.2, 'Liquid handler', `${PLATE_ID} on the deck, barcode read on the deck, accepted.`, 'ok', 'Accept'),
     e(at('dispense') + 0.8, 'Liquid handler', 'Adding the peptide dilution series and plate controls.', 'info'),
@@ -56,7 +56,7 @@ export function buildStory({ at, end, robot, workcell }) {
   const faults = [
     e(at('to-reader') + 1.3, 'Reader', 'Seat check failed: camera sees the plate 12 mm off-centre. Plate held, tray stays open.', 'fault', 'Check fit'),
     e(at('to-reader') + 2.0, 'Bench arm', 'Reseated the plate. Camera recheck passed. A second failure would call an operator.', 'ok', 'Check fit'),
-    e(at('unload') + 2.4, 'Quality check', 'Control wells outside their window (Z′ 0.38, needs 0.5). Result held for review, not released.', 'hold'),
+    e(at('unload') + 2.4, 'Quality check', 'Control wells outside their window (Z\u2032 0.38, needs 0.5). Result held for review, not released.', 'hold'),
     e(at('unload') + 3.6, 'Trace', `Back from ${PLATE_ID}: cells ${CELL_PLATE_ID}, seeder, incubator slot, liquid-handler run, reader run, control source plate CS-0098.`, 'hold'),
     e(at('unload') + 4.8, 'Trace', 'Forward from CS-0098: 3 other plates used it. Their results are held too; a repeat is queued on another workcell.', 'hold')
   ];

@@ -1,7 +1,7 @@
-// Stability and LC–MS bay: the analytical zone at the north end of the hero building
+// Stability and LC-MS bay: the analytical zone at the north end of the hero building
 // (layout.ZONES.analytics: x -13.5..13.5, z -33..-21.5). Proposed, simulated equipment.
 //
-// North band: eight LC–MS systems (x = -10.5 ... 10.5, 3 m pitch). Each bench backs onto a
+// North band: eight LC-MS systems (x = -10.5 ... 10.5, 3 m pitch). Each bench backs onto a
 // service spine that carries nitrogen, exhaust and power. The UHPLC autosampler sits at the
 // bench front; its plate drawer slides out to the port (nest top 0.80 m, z -28.75) facing the
 // robot corridor, takes a plate and slides back in to load it.
@@ -34,7 +34,7 @@ const DRAWER_CLOSED_Z = STACK_FRONT - DRAWER_FACE;
 const MS = { x: 0.80, w: 0.88, d: 0.78, y0: BENCH_TOP + 0.012, h: 0.66 };
 MS.front = STACK_FRONT - 0.006; MS.z = MS.front - MS.d / 2; MS.back = MS.front - MS.d;
 
-// Stability STAR: the kit workcell turned 180° so the STAR's front faces the corridor. Its table
+// Stability STAR: the kit workcell turned 180 deg so the STAR's front faces the corridor. Its table
 // is lowered so the deck sits just under the hand-over height; a shuttle runs along the front of
 // the deck and straight out of the east side wall to the star port.
 const STAR_PORT = ANALYTICS.starPort, STAR_DOCK = ANALYTICS.starDock;
@@ -165,7 +165,7 @@ function foilTexture(renderer) {
   }, renderer);
 }
 
-// ---- One LC–MS system (system-local x, world y and z) -------------------------------------
+// ---- One LC-MS system (system-local x, world y and z) -------------------------------------
 function lcmsSystem(p, M, hi, A) {
   const seg = hi ? 20 : 12;
   const ZF = BENCH_FRONT, ZB = BENCH_BACK, BT = BENCH_TOP, zc = (ZF + ZB) / 2;
@@ -354,7 +354,7 @@ function monitorDrawing(i) {
     g.fillStyle = '#eef2f3'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#22323b'; g.fillRect(0, 0, w, 24);
     g.fillStyle = '#e3ecee'; g.font = `600 13px ${FONT}`; g.textBaseline = 'middle';
-    g.fillText(`LC–MS ${i + 1}  ·  Peptide stability`, 10, 12);
+    g.fillText(`LC\u2013MS ${i + 1}  \u00b7  Peptide stability`, 10, 12);
     g.textAlign = 'right'; g.fillText(`Plate S-${2400 + i * 37}`, w - 10, 12); g.textAlign = 'left';
     // Plate map
     g.fillStyle = '#ffffff'; g.fillRect(8, 32, 170, 120);
@@ -465,11 +465,11 @@ function floorMarkings(renderer) {
       g.font = `700 ${Math.round(0.2 * s)}px ${FONT}`;
       g.fillText(name, X(x), Z(z + (z < -26.4 ? 0.55 : -0.55)));
     };
-    LCMS_X.forEach((x, i) => dockBox(x, DOCK_Z, `LC–MS ${i + 1}`));
+    LCMS_X.forEach((x, i) => dockBox(x, DOCK_Z, `LC\u2013MS ${i + 1}`));
     dockBox(STAR_DOCK.x, STAR_DOCK.z, 'STABILITY OUT');
     g.fillStyle = 'rgba(244,245,240,.55)'; g.font = `700 ${Math.round(0.26 * s)}px ${FONT}`;
-    g.textAlign = 'left'; g.fillText('ROBOT CORRIDOR · KEEP CLEAR', X(-12.9), Z(-25.2));
-    g.textAlign = 'right'; g.fillText('ROBOT CORRIDOR · KEEP CLEAR', X(12.9), Z(-25.2));
+    g.textAlign = 'left'; g.fillText('ROBOT CORRIDOR \u00b7 KEEP CLEAR', X(-12.9), Z(-25.2));
+    g.textAlign = 'right'; g.fillText('ROBOT CORRIDOR \u00b7 KEEP CLEAR', X(12.9), Z(-25.2));
   }, renderer);
   const material = new THREE.MeshStandardMaterial({
     map: texture, transparent: true, roughness: .5, metalness: 0, envMapIntensity: .45, depthWrite: false,
@@ -580,21 +580,21 @@ export async function build(ctx, options = {}) {
 
   // Atlases: lit labels and self-lit screens.
   const labelItems = [
-    ...LCMS_X.map((x, i) => ({ key: 'sign' + i, w: 512, h: 96, draw: signDrawing(`LC–MS ${i + 1}`, 'UHPLC–MS/MS  ·  peptide stability') })),
+    ...LCMS_X.map((x, i) => ({ key: 'sign' + i, w: 512, h: 96, draw: signDrawing(`LC\u2013MS ${i + 1}`, 'UHPLC\u2013MS/MS  \u00b7  peptide stability') })),
     ...['A1  water', 'A2  water', 'B1  MeCN', 'B2  MeCN'].map((text, k) => ({ key: 'solvent' + k, w: 128, h: 64, draw: labelDrawing(text, k < 2 ? '#2f5fae' : '#c56a2d') })),
-    { key: 'n2', w: 128, h: 64, draw: labelDrawing('N₂', '#2f5fae', '5.5 bar') },
-    { key: 'output', w: 384, h: 96, draw: signDrawing('Stability output', 'Sealed plates to LC–MS', false) },
+    { key: 'n2', w: 128, h: 64, draw: labelDrawing('N\u2082', '#2f5fae', '5.5 bar') },
+    { key: 'output', w: 384, h: 96, draw: signDrawing('Stability output', 'Sealed plates to LC\u2013MS', false) },
     { key: 'sealer', w: 256, h: 64, draw: labelDrawing('Plate sealer', '#178f80') },
     { key: 'hotel', w: 256, h: 64, draw: labelDrawing('Plate hotel', '#178f80') },
-    { key: 'prep', w: 640, h: 96, draw: signDrawing('Matrix preparation', 'Plasma  ·  simulated gastric and intestinal fluid', false) },
-    { key: 'plasmaH', w: 192, h: 96, draw: labelDrawing('Human plasma', '#b5453a', 'K2-EDTA · 37 °C') },
-    { key: 'plasmaR', w: 192, h: 96, draw: labelDrawing('Rat plasma', '#b5453a', 'K2-EDTA · 37 °C') },
-    { key: 'sgf', w: 192, h: 96, draw: labelDrawing('SGF  gastric', '#d6a73a', 'pH 1.2 · pepsin') },
-    { key: 'sif', w: 192, h: 96, draw: labelDrawing('SIF  intestinal', '#3f8f5a', 'pH 6.8 · pancreatin') },
+    { key: 'prep', w: 640, h: 96, draw: signDrawing('Matrix preparation', 'Plasma  \u00b7  simulated gastric and intestinal fluid', false) },
+    { key: 'plasmaH', w: 192, h: 96, draw: labelDrawing('Human plasma', '#b5453a', 'K2-EDTA \u00b7 37 \u00b0C') },
+    { key: 'plasmaR', w: 192, h: 96, draw: labelDrawing('Rat plasma', '#b5453a', 'K2-EDTA \u00b7 37 \u00b0C') },
+    { key: 'sgf', w: 192, h: 96, draw: labelDrawing('SGF  gastric', '#d6a73a', 'pH 1.2 \u00b7 pepsin') },
+    { key: 'sif', w: 192, h: 96, draw: labelDrawing('SIF  intestinal', '#3f8f5a', 'pH 6.8 \u00b7 pancreatin') },
     { key: 'quench', w: 192, h: 96, draw: labelDrawing('Quench', '#2f5fae', 'MeCN + 1% FA') },
-    { key: 'fridge', w: 192, h: 64, draw: labelDrawing('4 °C', '#2f5fae') },
+    { key: 'fridge', w: 192, h: 64, draw: labelDrawing('4 \u00b0C', '#2f5fae') },
     { key: 'service', w: 384, h: 80, draw: signDrawing('Service corridor', 'Gas, exhaust and power', true) },
-    { key: 'zone', w: 1024, h: 128, draw: signDrawing('Stability and LC–MS', 'Plates in from the stability STAR  ·  eight UHPLC–MS/MS systems', true) }
+    { key: 'zone', w: 1024, h: 128, draw: signDrawing('Stability and LC\u2013MS', 'Plates in from the stability STAR  \u00b7  eight UHPLC\u2013MS/MS systems', true) }
   ];
   const labels = atlas(2048, 1024, labelItems, renderer);
   const labelMaterial = new THREE.MeshStandardMaterial({ map: labels.texture, roughness: .45, metalness: 0, envMapIntensity: .4 });
@@ -605,13 +605,13 @@ export async function build(ctx, options = {}) {
     ...LCMS_X.map((x, i) => ({ key: 'pump' + i, w: 256, h: 92, draw: pumpDisplayDrawing(i) })),
     { key: 'sealer', w: 128, h: 64, draw: (g, w, h) => {
       g.fillStyle = '#0d1a20'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fe0b0'; g.font = `600 20px ${FONT}`;
-      g.textBaseline = 'middle'; g.fillText('165 °C', 10, 22); g.fillStyle = '#d9eef2'; g.font = `500 15px ${FONT}`; g.fillText('2.0 s  seal', 10, 46);
+      g.textBaseline = 'middle'; g.fillText('165 \u00b0C', 10, 22); g.fillStyle = '#d9eef2'; g.font = `500 15px ${FONT}`; g.fillText('2.0 s  seal', 10, 46);
     } }
   ];
   const screens = atlas(2048, 1024, screenItems, renderer);
   const screenMaterial = new THREE.MeshBasicMaterial({ map: screens.texture, color: new THREE.Color(1.35, 1.35, 1.35) });
 
-  // ---- LC–MS row ----
+  // ---- LC-MS row ----
   const sys = parts();
   lcmsSystem(sys, M, hi, A);
   const lcmsSet = instanced(sys.merged(), LCMS_X.map(x => mat4(x, 0, 0)), { renderer, name: 'lcms' });
@@ -635,7 +635,7 @@ export async function build(ctx, options = {}) {
   const leds = [];
   const led = (x, y, z, sx, sy, sz, kind, port = -1) => leds.push({ x, y, z, sx, sy, sz, kind, port });
 
-  // Signs, screens and LEDs of the LC–MS systems.
+  // Signs, screens and LEDs of the LC-MS systems.
   LCMS_X.forEach((x, i) => {
     labelP.add(labelMaterial, quad(0.84, 0.1575, labels.rects['sign' + i]), mat4(x, 2.16, SPINE_FRONT + 0.0125));
     labelP.add(labelMaterial, quad(0.07, 0.035, labels.rects.n2), mat4(x + 0.45, 1.835, SPINE_FRONT + 0.0125));
@@ -935,7 +935,7 @@ export async function build(ctx, options = {}) {
   }
 
   const lcms = ports.slice(0, 8).map(port => ({
-    index: port.index, name: port.name, label: `LC–MS ${port.index + 1}`,
+    index: port.index, name: port.name, label: `LC\u2013MS ${port.index + 1}`,
     port: new THREE.Vector3(LCMS_X[port.index], NEST_Y, PORT_Z),
     closed: new THREE.Vector3(LCMS_X[port.index], NEST_Y, DRAWER_CLOSED_Z),
     dock: new THREE.Vector3(LCMS_X[port.index], 0, DOCK_Z),

@@ -209,9 +209,9 @@ function drawScreens(g) {
     g.stroke();
   };
   // Bioreactor
-  panel(0, 0, 'Bioreactor · fed batch');
+  panel(0, 0, 'Bioreactor \u00b7 fed batch');
   g.font = `500 30px ${FONT}`; g.fillStyle = '#e8f1ef';
-  [['37.0 °C', 52], ['pH 7.10', 102], ['DO 40 %', 152], ['60 rpm', 202]].forEach(([s, y]) => g.fillText(s, 16, y + 12));
+  [['37.0 \u00b0C', 52], ['pH 7.10', 102], ['DO 40 %', 152], ['60 rpm', 202]].forEach(([s, y]) => g.fillText(s, 16, y + 12));
   g.strokeStyle = '#26444a'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(190, 50 + i * 45); g.lineTo(500, 50 + i * 45); g.stroke(); }
   trend(190, 44, 310, 200, '#43c6ad', 3, .25); trend(190, 44, 310, 200, '#e0a63c', 5, .18);
   // QC
@@ -234,7 +234,7 @@ function drawScreens(g) {
   panel(512, 256, 'Reservoir filling');
   g.fillStyle = '#e8f1ef'; g.font = `500 30px ${FONT}`; g.fillText('Batch 12 of 40', 528, 256 + 74);
   g.fillStyle = '#26444a'; g.fillRect(528, 256 + 110, 460, 22); g.fillStyle = '#43c6ad'; g.fillRect(528, 256 + 110, 140, 22);
-  g.font = `400 20px ${FONT}`; g.fillStyle = '#a9bcbc'; g.fillText('Grade A air · 0.45 m/s', 528, 256 + 168); g.fillText('Pressure +15 Pa', 528, 256 + 200);
+  g.font = `400 20px ${FONT}`; g.fillStyle = '#a9bcbc'; g.fillText('Grade A air \u00b7 0.45 m/s', 528, 256 + 168); g.fillText('Pressure +15 Pa', 528, 256 + 200);
 }
 
 function quadGeometry(THREE, w, h, r) {
@@ -311,10 +311,10 @@ export async function build(ctx, options = {}) {
   // ---- signs
   const SIGN_LIST = [
     { key: 'dispatch', title: 'Outbound dispatch', sub: 'Cell plates and cell reservoirs to every workcell', w: 2.3, h: .3, px: 300 },
-    { key: 'bankA', title: 'Incubator bank A', sub: 'Expansion · 37 °C · 5 % CO2', w: 1.5, h: .28, px: 300 },
-    { key: 'bankD', title: 'Incubator bank D', sub: 'Expansion · 37 °C · 5 % CO2', w: 1.5, h: .28, px: 300 },
-    { key: 'bankB', title: 'Incubator bank B', sub: 'Banking · 37 °C · 5 % CO2', w: 1.5, h: .28, px: 300 },
-    { key: 'bankC', title: 'Incubator bank C', sub: 'Banking · 37 °C · 5 % CO2', w: 1.5, h: .28, px: 300 },
+    { key: 'bankA', title: 'Incubator bank A', sub: 'Expansion \u00b7 37 \u00b0C \u00b7 5 % CO2', w: 1.5, h: .28, px: 300 },
+    { key: 'bankD', title: 'Incubator bank D', sub: 'Expansion \u00b7 37 \u00b0C \u00b7 5 % CO2', w: 1.5, h: .28, px: 300 },
+    { key: 'bankB', title: 'Incubator bank B', sub: 'Banking \u00b7 37 \u00b0C \u00b7 5 % CO2', w: 1.5, h: .28, px: 300 },
+    { key: 'bankC', title: 'Incubator bank C', sub: 'Banking \u00b7 37 \u00b0C \u00b7 5 % CO2', w: 1.5, h: .28, px: 300 },
     { key: 'hotels', title: 'Plate hotels', sub: 'Outbound buffer', w: 1.2, h: .28, px: 300 },
     { key: 'reactors', title: 'Bioreactors', sub: 'Suspension expansion', w: 1.5, h: .3, px: 300 },
     { key: 'media', title: 'Media preparation', sub: 'Fridges, mixing and filtration', w: 1.7, h: .3, px: 300 },

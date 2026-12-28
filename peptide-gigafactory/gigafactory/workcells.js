@@ -10,7 +10,7 @@ import { createPlates } from './plates.js';
 const FPS = 8;
 const STRIDE = 11; // px py pz qx qy qz qw sx sy sz visible
 
-// Workcell enclosure, lane-local: stations run along x, the aisle end is +x, the rail is at z ≈ 0.9.
+// Workcell enclosure, lane-local: stations run along x, the aisle end is +x, the rail is at z ~ 0.9.
 export const ENCLOSURE = { x0: -4.42, x1: 3.36, z0: -1.02, z1: 1.34, height: 2.3 };
 // Port nests, lane-local (the far nest is +z, which is the robot's forward side in both rows).
 const NEST_66 = [2.282, .852, .324];
@@ -389,7 +389,7 @@ function solve3(residual, theta) {
     const r = residual(theta);
     if (Math.hypot(...r) < 1e-5) break;
     const J = [0, 1, 2].map(j => { const d = theta.slice(); d[j] += 1e-4; return residual(d).map((v, k) => (v - r[k]) / 1e-4); });
-    // Normal equations (JᵀJ + λI) Δ = -Jᵀr with J[j][k] = ∂r_k/∂θ_j.
+    // Normal equations (J^TJ + lambdaI) delta = -J^Tr with J[j][k] = dr_k/dtheta_j.
     const A = [0, 1, 2].map(a => [0, 1, 2].map(b => J[a].reduce((sum, v, k) => sum + v * J[b][k], 0) + (a === b ? 1e-4 : 0)));
     const g = [0, 1, 2].map(a => -J[a].reduce((sum, v, k) => sum + v * r[k], 0));
     const delta = solveLinear(A, g);
@@ -476,7 +476,7 @@ function hmiScreen(THREE, renderer) {
   const texture = canvasTexture(512, 312, (g, w, h) => {
     g.fillStyle = '#0d1418'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#39749e'; g.fillRect(0, 0, w, 34);
-    g.fillStyle = '#e9f2f0'; g.font = '600 20px Helvetica, Arial, sans-serif'; g.fillText('RUNNING  ·  IP1 screen', 14, 24);
+    g.fillStyle = '#e9f2f0'; g.font = '600 20px Helvetica, Arial, sans-serif'; g.fillText('RUNNING  \u00b7  IP1 screen', 14, 24);
     g.font = '15px Helvetica, Arial, sans-serif';
     const rows = ['Seeder', 'Incubator', 'Liquid handler', 'Bench arm', 'Reader', 'Rail', 'Load port'];
     rows.forEach((row, i) => {
